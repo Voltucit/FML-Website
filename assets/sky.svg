@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="mist" x2=".9" y2=".55">
+      <stop stop-color="#e4efff"/><stop offset=".32" stop-color="#fbfbff"/><stop offset=".68" stop-color="#d3e6ff"/><stop offset="1" stop-color="#fffaff"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="1" y2=".8">
+      <stop stop-color="#edf1ff"/><stop offset=".38" stop-color="#accdfa"/><stop offset=".78" stop-color="#b9d9fc"/><stop offset="1" stop-color="#e9e7ff"/>
+    </linearGradient>
+    <linearGradient id="line" x2="1" y2="1">
+      <stop stop-color="#a395f3"/><stop offset=".53" stop-color="#559df7"/><stop offset="1" stop-color="#9ed6ff"/>
+    </linearGradient>
+    <g id="cube" stroke-linejoin="round">
+      <path fill="#fff" fill-opacity=".3" stroke="#fff" stroke-width="46" d="m0-146 130 73V73L0 146l-130-73V-73Z"/>
+      <path fill="#fff" fill-opacity=".7" d="m0-146 130 73L0 0l-130-73Z"/>
+      <path fill="url(#ice)" d="M0 0v146l130-73V-73Z"/>
+      <path fill="#d1e5ff" d="M0 0v146l-130-73V-73Z"/>
+      <path stroke="#fff" stroke-width="8" d="m0-146 130 73V73L0 146l-130-73V-73ZM0 146V0L-130-73M0 0l130-73"/>
+    </g>
+    <g id="orbit">
+      <circle r="224" fill="#fff" fill-opacity=".75"/>
+      <circle r="190" fill="url(#ice)" fill-opacity=".44"/>
+      <circle r="151" fill="#fff" fill-opacity=".3" stroke="url(#line)" stroke-width="3"/>
+      <circle r="138" stroke="url(#line)" stroke-width="2"/>
+      <circle r="93" fill="#fff" fill-opacity=".7"/>
+      <use href="#cube" transform="scale(.38)"/>
+    </g>
+    <g id="rail" stroke-linecap="round">
+      <path stroke="#fff" opacity=".56" stroke-width="108" d="M0-620V730"/>
+      <path stroke="url(#ice)" stroke-width="3" d="M-19-600V500M0-270V640M19-380V540"/>
+    </g>
+  </defs>
+  <path fill="url(#mist)" d="M0 0h1600v1000H0z"/>
+  <g transform="rotate(32 800 500)">
+    <rect x="3" y="-400" width="245" height="1850" rx="120" fill="url(#ice)" opacity=".75"/>
+    <rect x="327" y="-350" width="190" height="1530" rx="95" fill="#fff" opacity=".55"/>
+    <rect x="1100" y="-350" width="250" height="1290" rx="125" fill="#fff" opacity=".65"/>
+    <rect x="1460" y="-400" width="204" height="2000" rx="102" fill="url(#ice)" opacity=".8"/>
+    <use href="#rail" transform="translate(280 615)"/>
+    <use href="#rail" transform="translate(1379 365)"/>
+    <path stroke="url(#ice)" stroke-width="62" d="M945-350V1111" opacity=".65"/>
+  </g>
+  <use href="#orbit" transform="translate(87 145) scale(.76)" opacity=".54"/>
+  <use href="#orbit" transform="translate(1508 877) scale(1.17)" opacity=".72"/>
+  <use href="#cube" transform="translate(1527 225) scale(1.19)" opacity=".52"/>
+  <use href="#cube" transform="translate(67 726) scale(1.38)" opacity=".62"/>
+  <g transform="translate(800 295)">
+    <circle r="251" fill="#fff" opacity=".48"/>
+    <circle r="211" fill="url(#ice)" opacity=".58"/>
+    <circle r="176" fill="#fff" opacity=".33"/>
+    <circle r="150" stroke="url(#line)" stroke-width="6" opacity=".36"/>
+    <circle r="134" fill="#fff" opacity=".32"/>
+    <use href="#cube" transform="scale(.59)" opacity=".83"/>
+  </g>
+</svg>

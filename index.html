@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#a49ee7">
+  <meta name="theme-color" content="#edf4ff">
   <meta name="description" content="FMLauncher 是一款适用于 Windows 的免费开源 Minecraft Java 版启动器。下载安装游戏、管理模组与整合包，和朋友一起联机。">
   <title>FMLauncher — Focus!Minecraft Launcher 官网</title>
   <link rel="icon" href="./assets/logo.png">
   <link rel="stylesheet" href="./style.css">
+  <script>
+    try {
+      const theme = localStorage.getItem('fml-theme')
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+    } catch {}
+  </script>
   <script src="./main.js" defer></script>
 </head>
 <body>
@@ -15,68 +21,176 @@
     <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.1.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.8-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.4 3.3 1.2a11.1 11.1 0 0 1 6 0c2.2-1.6 3.2-1.2 3.2-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></symbol>
     <symbol id="win" viewBox="0 0 20 20"><path fill="currentColor" d="M0 0h9v9H0zm11 0h9v9h-9zM0 11h9v9H0zm11 0h9v9h-9z"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><path d="M15 20v-2c0-2-2-3-4-3H6c-2 0-4 1-4 3v2M12 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM16.5 6.5a2.6 2.6 0 1 1 4 2.2C19.4 9.4 19 10 19 11m0 3v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13.3A9 9 0 1 1 10.7 3 7.3 7.3 0 0 0 21 13.3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-4-10v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
-  <main>
-    <section id="home" class="hero">
-      <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <header class="wrap">
-        <a class="brand" href="#home"><img src="./assets/logo.png" alt="" width="36" height="36">FMLauncher</a>
-        <nav aria-label="主导航">
-          <a href="#features">功能预览</a>
-          <a href="#guide">安装指南</a>
-          <a href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases">更新日志</a>
-          <a href="https://github.com/Voltucit/FocusMinecraft-Launcher/issues">问题反馈</a>
-        </nav>
-        <a href="https://github.com/Voltucit/FocusMinecraft-Launcher" class="github" aria-label="GitHub 启动器源码"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
-      </header>
-      <div class="intro">
-        <h1>FMLauncher</h1>
-        <p>为 Minecraft Java 版打造的开源启动器</p>
-        <div class="actions">
-          <a class="button" data-download href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest"><svg aria-hidden="true"><use href="#win"/></svg>下载 Windows 版</a>
-          <a class="button light" href="#guide">安装指南<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
-        </div>
-        <a id="release" href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest">Windows x64  /  最新正式版 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  <div class="wall" aria-hidden="true"></div>
+  <header>
+    <a class="brand" href="#home"><img src="./assets/logo.png" alt="" width="39" height="39">FMLauncher</a>
+    <nav id="nav" aria-label="主导航">
+      <a href="#download"><svg aria-hidden="true"><use href="#download-icon"/></svg>下载</a>
+      <a href="#features"><svg aria-hidden="true"><use href="#layers"/></svg>功能</a>
+      <a href="#guide"><svg aria-hidden="true"><use href="#help"/></svg>获取帮助</a>
+    </nav>
+    <div class="tools">
+      <a class="quick" href="#download" aria-label="前往下载"><svg aria-hidden="true"><use href="#download-icon"/></svg></a>
+      <a href="https://github.com/Voltucit/FocusMinecraft-Launcher" aria-label="GitHub 启动器源码" title="GitHub 启动器源码"><svg aria-hidden="true"><use href="#github"/></svg></a>
+      <button id="theme" aria-label="切换深色模式"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      <button id="menu-toggle" aria-controls="nav" aria-expanded="false" aria-label="展开导航"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+    </div>
+  </header>
+
+  <main id="home">
+    <aside class="notice"><span>FMLauncher 是非官方 Minecraft 启动器，</span><span>与 Mojang Studios 和 Microsoft 无隶属关系。</span></aside>
+    <section class="wrap hero" aria-labelledby="name">
+      <div class="headline">
+        <h1 id="name">FMLauncher</h1>
+        <a class="badge" href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest" title="查看最新正式版">正式版</a>
+        <p>让每次启动，<br>都像回到家。</p>
       </div>
-      <a class="explore" href="#features">探索功能<svg aria-hidden="true" viewBox="0 0 20 12"><path d="M2 2h4v3h3v3h2V5h3V2h4v3h-3v3h-3v3H8V8H5V5H2z" fill="currentColor"/></svg></a>
+      <div class="demo">
+        <video muted playsinline loop preload="none" poster="./assets/home.jpg" width="1280" height="800"
+          aria-label="FMLauncher 实机演示，展示动态壁纸、主页组件和模组搜索">
+          <source src="./assets/showcase.mp4" type="video/mp4">
+        </video>
+        <div class="controls">
+          <button id="playback" aria-label="播放演示" title="播放演示"><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <button id="fullscreen" aria-label="全屏观看" title="全屏观看"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        </div>
+      </div>
+      <div class="intro">
+        <h2>欢迎回家，船长。</h2>
+        <p><strong>FMLauncher</strong> 是一款免费开源的 <strong>Minecraft Java 版启动器</strong>。把常玩的版本放在主页，给每个整合包单独设置 Java 和内存。下次打开，选好版本就能继续上次的冒险。</p>
+      </div>
     </section>
 
-    <section class="wrap feature" id="features" aria-label="功能预览">
-      <div class="selection">
-        <h2>从启动到联机</h2>
-        <div class="choices" role="group" aria-label="切换功能截图">
-          <button type="button" aria-pressed="true" data-image="meadow"><strong>个性主页</strong><span>拖动时钟、游戏版本和快捷入口，配上喜欢的壁纸，排出自己的主页。</span></button>
-          <button type="button" aria-pressed="false" data-image="versions"><strong>版本管理</strong><span>为原版和整合包分别设置 Java、内存和目录。已有的游戏也能直接添加。</span></button>
-          <button type="button" aria-pressed="false" data-image="mods"><strong>模组下载</strong><span>用中文搜索 Modrinth 和 CurseForge，按游戏版本与加载器筛选模组。</span></button>
-          <button type="button" aria-pressed="false" data-image="join"><strong>好友联机</strong><span>创建房间，把邀请信息发给朋友。收到邀请后，粘贴到「加入房间」即可。</span></button>
+    <section id="download" class="wrap">
+      <h2>下载</h2>
+      <div class="downloads">
+        <div class="glass windows">
+          <div>
+            <h3>FMLauncher for Windows</h3>
+            <p>Windows 10 / 11，x64</p>
+          </div>
+          <span class="panes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <div class="get">
+            <a class="primary" data-download href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest"><svg aria-hidden="true"><use href="#download-icon"/></svg>下载正式版</a>
+            <a id="release" href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest">GitHub Releases <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
         </div>
-      </div>
-      <figure aria-live="polite">
-        <a href="./assets/meadow.jpg" id="zoom" target="_blank" rel="noopener" aria-label="在新标签页中查看完整截图">
-          <img id="shot" src="./assets/meadow.jpg" width="1440" height="900" alt="FMLauncher 个性主页">
-          <svg aria-hidden="true"><use href="#arrow"/></svg>
+        <a class="glass setup" href="#guide">
+          <svg aria-hidden="true"><use href="#book"/></svg>
+          <h3>第一次使用？</h3>
+          <span>查看安装指南 <svg aria-hidden="true"><use href="#next"/></svg></span>
         </a>
-        <figcaption>拖动时钟、游戏版本和快捷入口，配上喜欢的壁纸，排出自己的主页。</figcaption>
-      </figure>
+      </div>
+      <div class="more"><a href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases">更新日志与历史版本 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
     </section>
+
+    <section id="features" class="wrap">
+      <h2>用 FMLauncher 能做什么？</h2>
+      <div class="gallery">
+        <a class="glass card layouts" href="./assets/layouts.jpg" aria-haspopup="dialog">
+          <span class="category">布局编辑</span>
+          <h3>把最常用的功能，<br>放在顺手的位置。</h3>
+          <span class="description" hidden>在「设置 → 主题 → 主页布局」中选择自定义布局。点击「编辑布局」，把时钟、玩家模型或游戏入口拖到主页上，按需调整大小。</span>
+          <span class="art" aria-hidden="true"><span class="tiles"><b></b><b></b><b></b></span></span>
+          <span class="zoom"><svg aria-hidden="true"><use href="#plus"/></svg></span>
+        </a>
+        <a class="glass card meadow" href="./assets/meadow.jpg" aria-haspopup="dialog">
+          <span class="category">个性主页</span>
+          <h3>喜欢的风景，<br>每次打开都看得到。</h3>
+          <span class="description" hidden>在「设置 → 主题」里更换背景，或选用本机的 Wallpaper Engine 壁纸。想让画面静止时，可以打开静态模式。</span>
+          <span class="zoom"><svg aria-hidden="true"><use href="#plus"/></svg></span>
+        </a>
+        <a class="glass card versions" href="./assets/versions.jpg" aria-haspopup="dialog">
+          <span class="category">版本管理</span>
+          <h3>原版和整合包，<br>各用各的配置。</h3>
+          <span class="description" hidden>从「版本选择」安装原版、Forge、NeoForge 或 Fabric，也能导入已有游戏。每个版本都可以单独设置 Java、内存和游戏目录。</span>
+          <span class="art" aria-hidden="true"><span class="stack"><b>Fabric</b><b>NeoForge</b><b>Forge</b></span></span>
+          <span class="zoom"><svg aria-hidden="true"><use href="#plus"/></svg></span>
+        </a>
+        <a class="glass card mods" href="./assets/mods.jpg" aria-haspopup="dialog">
+          <span class="category">模组下载</span>
+          <h3>记得中文名，<br>就能找到 Mod。</h3>
+          <span class="description" hidden>打开「下载 → Mod」，启用中文名，按游戏版本和加载器筛选。来源选「全部」，就能同时查看 Modrinth 和 CurseForge 上的发布版本。</span>
+          <span class="art" aria-hidden="true"><img class="shot" loading="lazy" width="1440" height="900" src="./assets/mods.jpg" alt=""></span>
+          <span class="zoom"><svg aria-hidden="true"><use href="#plus"/></svg></span>
+        </a>
+        <a class="glass card join" href="./assets/join.jpg" aria-haspopup="dialog">
+          <span class="category">好友联机</span>
+          <h3>复制一份邀请，<br>约朋友进房间。</h3>
+          <span class="description" hidden>在「联机」中创建房间，点击「复制邀请信息」发给朋友。朋友在「加入房间」中粘贴邀请即可加入，还能在房间里查看连接延迟。</span>
+          <span class="art" aria-hidden="true"><span class="faces"><b></b><b></b></span></span>
+          <span class="zoom"><svg aria-hidden="true"><use href="#plus"/></svg></span>
+        </a>
+        <a class="glass card shader" href="./assets/shader.jpg" aria-haspopup="dialog">
+          <span class="category">光影与资源包</span>
+          <h3>想换一种光影？<br>在这里挑。</h3>
+          <span class="description" hidden>进入「下载 → 光影包」，可以查看介绍与可用版本。在「版本设置」中，还能检查光影包和资源包的更新。</span>
+          <span class="zoom"><svg aria-hidden="true"><use href="#plus"/></svg></span>
+        </a>
+      </div>
+    </section>
+    <dialog aria-labelledby="viewer-title" aria-describedby="viewer-text">
+      <div class="viewer-bar">
+        <h3 id="viewer-title"></h3>
+        <button id="previous" aria-label="上一个功能"><svg aria-hidden="true"><use href="#back"/></svg></button>
+        <button id="next-slide" aria-label="下一个功能"><svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button id="close-viewer" aria-label="关闭预览" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <a class="picture" target="_blank" rel="noopener" aria-label="在新标签页中查看原图"><img width="1440" height="900" alt=""></a>
+      <p id="viewer-text"></p>
+    </dialog>
+
     <section id="guide" class="wrap">
-      <h2>首次安装</h2>
+      <h2>安装指南</h2>
+      <div class="glass instructions">
       <ol>
-        <li><h3>准备运行环境</h3><p>需要 Windows 10 或 11（x64）。安装 .NET 10 桌面运行时，请选择 Desktop Runtime 的 x64 版本。</p>
+        <li><h3>准备运行环境</h3><p>在 .NET 10 下载页找到「.NET Desktop Runtime」，选择 Windows x64 并安装。已安装可跳过这一步。</p>
           <a href="https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0">获取 .NET 10 <svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
         <li><h3>解压启动器</h3><p>下载以 <code>win-x64.zip</code> 结尾的压缩包，完整解压到可写文件夹，运行 <code>FocusMinecraftLauncher.exe</code>。</p>
           <a data-download href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest">下载 FMLauncher <svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
         <li><h3>添加游戏</h3><p>在「账号」登录 Microsoft 账号或添加离线账号。从主页进入「版本选择」，安装游戏或导入整合包，再点击「开始游戏」。</p>
           <a href="https://github.com/Voltucit/FocusMinecraft-Launcher#readme">查看使用说明 <svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
       </ol>
+      </div>
+      <h2>常见问题</h2>
+      <div class="glass faq">
       <details><summary>已经装了 Minecraft，还要重新下载吗？</summary><p>在「版本选择」中点击「添加已有文件夹」，选择 .minecraft、versions 或单个版本目录。启动时会检查并补全缺失的游戏文件。</p></details>
       <details><summary>找不到合适的 Java 怎么办？</summary><p>启动器需要 .NET，游戏本身需要 Java。启动游戏时可以按提示下载匹配的 Java，或手动选中本机的 java.exe。</p></details>
       <details><summary>如何更新启动器？</summary><p>打开「更多」，点击「检查更新」，下载完成后选择「重启并更新」。也可以在 <a href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases">历史版本</a> 中手动下载。</p></details>
+      </div>
     </section>
   </main>
-  <footer class="wrap">
-    <div><a href="#home" class="brand"><img src="./assets/logo.png" width="30" height="30" alt="">FMLauncher</a><p>© 2026 Voltucit</p></div>
-    <div><a href="https://github.com/Voltucit/FocusMinecraft-Launcher">启动器源码</a><a href="https://github.com/Voltucit/FML-Website">网站源码</a><a href="https://github.com/Voltucit/FocusMinecraft-Launcher/issues">问题反馈</a><p>FMLauncher 是独立开发的启动器，与 Mojang 和 Microsoft 无隶属关系。</p></div>
+  <footer>
+    <div class="wrap">
+      <div class="foot-top">
+        <a class="brand" href="#home"><img src="./assets/logo.png" width="34" height="34" alt="">FMLauncher</a>
+        <a href="#home" aria-label="返回顶部"><svg aria-hidden="true"><use href="#up"/></svg></a>
+      </div>
+      <div class="links">
+        <a href="https://github.com/Voltucit/FocusMinecraft-Launcher">启动器源码</a>
+        <a href="https://github.com/Voltucit/FML-Website">网站源码</a>
+        <a href="https://github.com/Voltucit/FocusMinecraft-Launcher/issues">问题反馈</a>
+        <a href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases">更新日志</a>
+      </div>
+      <p>© 2026 Voltucit</p>
+      <p>FMLauncher 是非官方的 Minecraft 启动器，与 Mojang Studios 和 Microsoft 无隶属关系。</p>
+    </div>
   </footer>
 </body>
 </html>
