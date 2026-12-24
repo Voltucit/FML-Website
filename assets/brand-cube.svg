@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 108" role="img" aria-label="FML 渐变方块">
+  <defs>
+    <linearGradient id="top" x1="8" y1="8" x2="88" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f3ebff"/>
+      <stop offset=".55" stop-color="#d5c5ff"/>
+      <stop offset="1" stop-color="#ffd9cd"/>
+    </linearGradient>
+    <linearGradient id="left" x1="4" y1="30" x2="49" y2="103" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9d7ae0"/>
+      <stop offset=".55" stop-color="#8058ca"/>
+      <stop offset="1" stop-color="#683fb2"/>
+    </linearGradient>
+    <linearGradient id="right" x1="91" y1="29" x2="47" y2="103" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ef9bbb"/>
+      <stop offset=".5" stop-color="#e48970"/>
+      <stop offset="1" stop-color="#f1a155"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="101" rx="37" ry="6" fill="#5b2e91" opacity=".18"/>
+  <polygon points="48,6 91,29 48,52 5,29" fill="url(#top)"/>
+  <polygon points="5,29 48,52 48,103 5,80" fill="url(#left)"/>
+  <polygon points="91,29 48,52 48,103 91,80" fill="url(#right)"/>
+  <path d="M48 52V103M5 29l43 23 43-23" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="48,6 91,29 48,52 5,29" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M22 45v20m0-12l10 4m-10 4l7 3" fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M73 45v13c0 4-2 6-6 7" fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="30" cy="28" r="2.2" fill="#fff" opacity=".9"/>
+  <circle cx="69" cy="73" r="1.7" fill="#fff" opacity=".7"/>
+</svg>

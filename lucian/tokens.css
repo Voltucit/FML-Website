@@ -1,0 +1,47 @@
+/* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+   Mapped to FMLauncher's 紫罗兰 → 珊瑚橙 logo palette. */
+.ux{
+  --ux-page:var(--base);
+  --ux-surface:var(--paper);
+  --ux-surface-2:var(--surface-2);
+  --ux-surface-3:var(--surface-3);
+  --ux-ink:var(--ink);
+  --ux-ink-2:var(--text);
+  --ux-ink-3:var(--muted);
+  --ux-line:var(--line);
+  --ux-line-2:var(--line-strong);
+  --ux-accent:var(--blue);
+  --ux-accent-2:var(--accent-2);
+  --ux-accent-soft:var(--tap);
+  --ux-accent-ink:var(--on-accent);
+  --ux-mint:var(--success);
+  --ux-warn:var(--warn);
+  --ux-danger:var(--danger);
+  --ux-glass:var(--glass);
+  --ux-glass-line:var(--border);
+  --ux-shadow:var(--shadow-color);
+  --ux-shadow-strong:var(--shadow-strong);
+  --ux-grad:var(--grad);
+  --ux-ease:var(--ease);
+  --ux-spring:var(--spring);
+}
+
+.ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
+.ux{
+  font-family:inherit;
+  color:var(--ux-ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  -webkit-tap-highlight-color:transparent;
+  word-break:keep-all;overflow-wrap:break-word;
+}
+
+:where(.ux) :is(button,input,textarea,select){font:inherit;color:inherit}
+:where(.ux) button{cursor:pointer}
+.ux :focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.ux [hidden]{display:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  .ux,.ux *,.ux *::before,.ux *::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important;
+  }
+}

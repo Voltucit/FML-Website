@@ -1,0 +1,23 @@
+/* Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219 */
+/* Circular-reveal dark mode — adapted to the site's data-theme switch with the same clip-path timing and icon spin. */
+#theme{position:relative;isolation:isolate;overflow:hidden}
+#theme svg{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .3s cubic-bezier(.2,.8,.2,1)}
+:root:not([data-theme="dark"]) #theme .theme-sun{opacity:0;transform:rotate(90deg) scale(.55)}
+:root:not([data-theme="dark"]) #theme .theme-moon{opacity:1;transform:rotate(0) scale(1)}
+:root[data-theme="dark"] #theme .theme-sun{opacity:1;transform:rotate(0) scale(1)}
+:root[data-theme="dark"] #theme .theme-moon{opacity:0;transform:rotate(-90deg) scale(.55)}
+#theme::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--grad);opacity:0;transform:scale(.6);transition:opacity .35s var(--ease),transform .55s var(--spring);z-index:-1}
+#theme:hover::before{opacity:.16;transform:none}
+
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-group(root){animation:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root){animation:u219-reveal .7s cubic-bezier(.65,0,.35,1)}
+}
+@keyframes u219-reveal{
+  from{clip-path:circle(0px at var(--fml-reveal-x,calc(100% - 84px)) var(--fml-reveal-y,50px))}
+  to{clip-path:circle(var(--fml-reveal-r,150vmax) at var(--fml-reveal-x,calc(100% - 84px)) var(--fml-reveal-y,50px))}
+}
+@media (prefers-reduced-motion:reduce){
+  #theme svg{transition:none}
+}

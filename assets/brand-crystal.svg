@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 80" role="img" aria-label="FML 渐变水晶">
+  <defs>
+    <linearGradient id="gem" x1="12" y1="8" x2="60" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e4d6ff"/>
+      <stop offset=".42" stop-color="#a379e3"/>
+      <stop offset=".72" stop-color="#e686b1"/>
+      <stop offset="1" stop-color="#ffad68"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="20" y1="12" x2="48" y2="53" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="36" cy="74" rx="25" ry="4" fill="#5a2b8a" opacity=".2"/>
+  <path d="M36 3 53 16 68 36 54 71 18 71 4 36 19 16Z" fill="url(#gem)"/>
+  <path d="M36 3 29 32 36 71 53 16Z" fill="#fff" opacity=".2"/>
+  <path d="M29 32 4 36 18 71 36 71Z" fill="#6736a8" opacity=".22"/>
+  <path d="M36 3 53 16 68 36 54 71M36 3 29 32 36 71M29 32 4 36 18 71M29 32l28 4 11 0M57 36 54 71" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M36 3 53 16 39 25Z" fill="url(#shine)"/>
+  <path d="M62 8v10M57 13h10" stroke="#fff" stroke-opacity=".85" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="10" cy="22" r="2" fill="#fff" opacity=".8"/>
+</svg>

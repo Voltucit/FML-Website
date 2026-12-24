@@ -103,7 +103,9 @@ function watchRelease() {
       downloading = true
       link.setAttribute('aria-busy', 'true')
       // 按钮前可能有图标，仅在请求较慢时临时改动文字。
-      const label = link.lastChild
+      const label = link.querySelector('.js-download-label') ||
+        [...link.childNodes].reverse().find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()) ||
+        link.lastChild
       const original = label.textContent
       const hint = setTimeout(() => { label.textContent = '正在检查版本…' }, 300)
       try {
@@ -126,22 +128,6 @@ function setButton(button, icon, label) {
   button.title = label
   button.setAttribute('aria-label', label)
 }
-
-// 初次打开使用浅色外观，选过主题后记住选择。
-const root = document.documentElement
-function updateTheme() {
-  const dark = root.dataset.theme === 'dark'
-  setButton($('#theme'), dark ? 'sun' : 'moon', dark ? '切换浅色模式' : '切换深色模式')
-  $('meta[name="theme-color"]').content = dark ? '#141b2a' : '#edf4ff'
-}
-$('#theme').addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-  updateTheme()
-  const themeKey = document.body.classList.contains('launcher') ? 'fml-studio-theme' :
-    $('.catalog') ? 'fml-product-theme' : 'fml-theme'
-  try { localStorage.setItem(themeKey, root.dataset.theme) } catch {}
-})
-updateTheme()
 
 const nav = $('#nav')
 const menu = $('#menu-toggle')
@@ -366,10 +352,20 @@ function selectCard(index) {
   $('#viewer-text').textContent = card.querySelector('.description').textContent
   const example = card.dataset.example
   if (workspace) {
-    for (const item of cards) item.setAttribute('aria-pressed', item === card)
+    for (const item of cards) {
+      const selected = item === card
+      if (item.closest('[role="tablist"]')) {
+        item.setAttribute('aria-selected', String(selected))
+        item.removeAttribute('aria-pressed')
+        item.tabIndex = selected ? 0 : -1
+      } else item.setAttribute('aria-pressed', String(selected))
+    }
     $('#summary').textContent = card.dataset.summary
     const picker = $('#pick-feature')
     if (picker) picker.selectedIndex = active
+    window.dispatchEvent(new CustomEvent('fml:featurechange', {
+      detail: { card, container: card.closest('.u039-tabs') }
+    }))
   }
   for (const panel of document.querySelectorAll('.example')) panel.hidden = panel.id !== example + '-example'
   $('.picture').hidden = !!example
@@ -432,3 +428,14 @@ function openSharedHome() {
 showHome(false)
 openSharedHome()
 window.addEventListener('hashchange', openSharedHome)
+
+// 功能说明卡片里的“打开演示”会先切到对应标签，再回到互动区。
+document.querySelectorAll('[data-demo-link]').forEach(link => {
+  link.addEventListener('click', event => {
+    const card = cards.find(item => item.dataset.example === link.dataset.demoLink)
+    if (!card) return
+    event.preventDefault()
+    card.click()
+    $('#features').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' })
+  })
+})

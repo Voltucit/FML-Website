@@ -31,13 +31,13 @@ function selectGame(index) {
   $('.game-banner small').textContent = installing ? '原版游戏' : '当前版本'
   $('#game-title').textContent = game?.name || '安装游戏'
   $('#game-summary').textContent = installing ? '网页演示，不会下载游戏文件' : 'Minecraft ' + game.version + '  /  ' + game.loader
-  $('.game-banner').style.backgroundImage = 'linear-gradient(90deg,#0b1628eb,#0b162835),url("' + (instances.children[index] || instances.firstChild).querySelector('img').src + '")'
+  $('.game-banner').style.backgroundImage = 'linear-gradient(90deg,#1b102deb,#1b102d35),url("' + (instances.children[index] || instances.firstChild).querySelector('img').src + '")'
   if (installing) return
   $('#game-java').selectedIndex = game.java
   $('#game-dir').selectedIndex = game.dir
   memory.value = game.ram
   $('#game-options output').value = game.ram + ' GB'
-  $('#game-status').textContent = '每个版本单独保存设置，切换后再回来看看。'
+  $('#game-status').textContent = '每个版本的 Java、内存和目录单独保存，切回来仍然保留。'
   showMod()
   showSceneInfo()
 }
@@ -56,7 +56,7 @@ installForm.onsubmit = event => {
   addInstance(game, games.length)
   games.push(game)
   selectGame(games.length - 1)
-  $('#game-status').textContent = '已添加示例版本，可以为它挑选模组和资源包了。'
+  $('#game-status').textContent = '已添加示例版本。可以继续为它选择模组和资源包。'
   installForm.reset()
 }
 

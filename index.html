@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#edf4ff">
-  <meta name="description" content="FMLauncher 是一款适用于 Windows 的免费开源 Minecraft Java 版启动器。用 34 种组件设计主页，搭配 Wallpaper Engine 动态壁纸，分享启动器皮肤，换上披风和好友联机。">
+  <meta name="theme-color" content="#f8f3f8">
+  <meta name="description" content="FMLauncher 是一款适用于 Windows 的免费开源 Minecraft Java 版启动器。可以自定义主页和动态壁纸，分别管理版本、Java 与内存，查找模组、管理存档，并邀请好友联机。">
   <title>FMLauncher — Minecraft Java 版启动器</title>
   <link rel="icon" href="./assets/logo.png">
   <link rel="stylesheet" href="./style.css">
@@ -19,9 +19,20 @@
   <script src="./main.js" defer></script>
   <link rel="stylesheet" href="./showroom.css">
   <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./brand.css">
+  <link rel="stylesheet" href="./lucian/tokens.css">
+  <link rel="stylesheet" href="./lucian/002-magnetic-button.css">
+  <link rel="stylesheet" href="./lucian/039-sliding-pill-tabs.css">
+  <link rel="stylesheet" href="./lucian/433-checkbox.css">
+  <link rel="stylesheet" href="./lucian/044-faq-accordion.css">
+  <link rel="stylesheet" href="./lucian/219-theme-reveal.css">
   <script src="./showroom.js" defer></script>
   <script src="./library.js" defer></script>
   <script src="./preview.js" defer></script>
+  <script src="./lucian/002-magnetic-button.js" defer></script>
+  <script src="./lucian/039-sliding-pill-tabs.js" defer></script>
+  <script src="./lucian/044-faq-accordion.js" defer></script>
+  <script src="./lucian/219-theme-reveal.js" defer></script>
 </head>
 <body class="product">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -48,6 +59,7 @@
     <a class="brand" href="#home"><img src="./assets/logo.png" alt="" width="39" height="39">FMLauncher</a>
     <nav id="nav" aria-label="官网导航">
       <a href="#features">功能体验</a>
+      <a href="#manual">功能说明</a>
       <a href="#download">下载</a>
       <a href="#guide">安装指南</a>
       <a data-log href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest">更新日志 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -55,7 +67,10 @@
     <div class="tools">
       <a class="quick" href="#download" aria-label="前往下载"><svg aria-hidden="true"><use href="#download-icon"/></svg></a>
       <a href="https://github.com/Voltucit/FocusMinecraft-Launcher" aria-label="GitHub 启动器源码" title="GitHub 启动器源码"><svg aria-hidden="true"><use href="#github"/></svg></a>
-      <button id="theme" aria-label="切换深色模式"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      <button id="theme" type="button" aria-label="切换深色模式" title="切换深色模式" aria-pressed="false">
+        <svg class="theme-moon" aria-hidden="true"><use href="#moon"/></svg>
+        <svg class="theme-sun" aria-hidden="true"><use href="#sun"/></svg>
+      </button>
       <button id="menu-toggle" aria-controls="nav" aria-expanded="false" aria-label="展开导航"><svg aria-hidden="true"><use href="#menu"/></svg></button>
     </div>
   </header>
@@ -63,11 +78,24 @@
     <section class="opening wrap">
       <div class="pitch">
         <div class="kicker"><span class="cube" aria-hidden="true"></span>Minecraft Java 版启动器</div>
-        <h1>让每次启动，<br>都像<span>回到家。</span></h1>
-        <p>用 34 种组件布置主页，铺上喜欢的动态壁纸。上次和好友没盖完的家，今天接着盖。</p>
+        <h1>自定义！<br><span>更多自定义！</span></h1>
+        <p>新一代Minecraft启动器</p>
         <div class="actions">
-          <a class="primary" data-download href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest"><svg aria-hidden="true"><use href="#win"/></svg>下载 Windows 版</a>
-          <a href="#features">体验功能 <svg aria-hidden="true"><use href="#next"/></svg></a>
+          <div class="ux u002 hero-download" data-state="idle">
+            <span class="u002-glow" aria-hidden="true"></span>
+            <div class="u002-mag">
+              <a class="u002-btn" data-download href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest">
+                <span class="u002-fill" aria-hidden="true"></span>
+                <span class="u002-txt"><span class="js-download-label">下载 Windows 版</span><span aria-hidden="true">正在检查版本</span></span>
+                <span class="u002-orb" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+                  <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+                </span>
+              </a>
+            </div>
+            <span class="u002-live" aria-live="polite"></span>
+          </div>
+          <a class="ghost-link" href="#features">先试功能 <svg aria-hidden="true"><use href="#next"/></svg></a>
         </div>
         <div class="meta"><a class="badge" href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest">正式版</a><span>Windows 10 / 11 · x64</span></div>
       </div>
@@ -83,23 +111,22 @@
       </div><span class="cube stone" aria-hidden="true"></span><span class="cube land" aria-hidden="true"></span></div>
     </section>
     <section class="wrap" id="features" aria-labelledby="try-it">
-      <h2 id="try-it">上手试试 FMLauncher</h2>
-      <p class="try-intro">换套皮肤，邀请好友，或为你的世界挑一款光影。所有操作都在网页里演示。</p>
+      <span class="section-kicker">网页里先试一遍</span>
+      <h2 id="try-it">上手试试 <span class="grad-text">FMLauncher</span></h2>
+      <p class="try-intro">每个标签对应启动器里的一组功能。下面都是可点的操作演示，不会改动电脑里的文件。</p>
       <div class="launcher workspace workbench">
-        <div class="feature-rail" role="group" aria-label="启动器功能">
-          <a class="brand" href="#home"><img src="./assets/live/icon.png" alt="" width="39" height="39">FMLauncher</a>
-          <div class="group">功能体验</div>
-          <a class="feature layouts" data-example="home" href="./assets/live/library.jpg" data-summary="从 34 种组件里挑选常用功能，搭出自己的主页。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h7v9H3zM14 4h7v5h-7zM3 17h7v3H3zM14 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">自定义主页</span><span hidden class="description">在「设置 → 主题 → 主页布局」中选择自定义布局。点击「编辑布局」，从组件库里挑选时钟、玩家模型或游戏入口，拖到顺手的位置，再调整大小。</span></a>
-          <a class="feature meadow" data-example="wallpaper" href="./assets/live/fml-gallery.jpg" data-summary="从本机 Wallpaper Engine 壁纸库挑选动态背景，主页上的按钮留在原位。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M16 8h.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">Wallpaper Engine</span><span hidden class="description">打开「设置 → 主题 → 界面主题 → Wallpaper Engine 壁纸」，从列表里选择本机已安装的场景、网页或视频壁纸。新下载的壁纸可以通过「刷新列表」找到。开启静态模式后，启动器会显示预览图。</span></a>
-          <a class="feature join" data-example="room" href="./assets/live/fml-join.jpg" data-summary="创建房间，分享邀请，和朋友一起冒险。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3 3 0 0 1 0 6m1 3q4 0 4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">好友联机</span><span hidden class="description">在「联机」中创建房间，点击「复制邀请信息」发给朋友。朋友在「加入房间」中粘贴邀请即可加入。组网成功后，在游戏里开放世界或连接服务器。</span></a>
-          <a href="./assets/live/fml-skin-list.jpg" class="feature skins" data-example="skin" data-summary="对比四套主页布局，把喜欢的那一套打包分享给朋友。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 21a9 9 0 1 1 8-9c0 3-2 4-4 4h-3c-3 0 2 5-1 5zM7 11h.2M10 7h.2M15 7h.2M17 11h.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">启动器皮肤</span><span hidden class="description">在「设置 → 启动器皮肤」中导出当前主页，把 .fmlskin 文件分享给朋友。朋友把文件拖进启动器，就能预览并应用你的布局和主题。</span></a>
-          <button class="feature appearance" data-example="player" data-summary="点选 12 款示例皮肤，拖动角色转身，试试披风和行走动作。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l2-1q3 5 6 0l2 1 5 4-3 4-2-1v10H7V11l-2 1-3-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">玩家外观</span><span hidden class="description">点击主页头像，进入「皮肤披风」管理皮肤，选择或取消已拥有的披风。打开「账号」，拖动 3D 角色查看背面，也可以开启行走动作。</span></button>
-          <div class="group">游戏管理</div>
-          <button class="feature versions" data-example="versions" data-summary="切换游戏版本，分别设置 Java、内存和游戏目录。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">版本管理</span><span hidden class="description">从「版本选择」安装原版、Forge、NeoForge 或 Fabric，也能导入已有游戏。每个版本都可以单独设置 Java、内存和游戏目录。</span></button>
-          <button class="feature mods" data-example="mods" data-summary="用中文名或英文名搜索模组，按加载器筛选，再选择安装目标。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 1 1 4 0h6v6a2 2 0 1 0 0 4v6h-6a2 2 0 1 0-4 0H4v-6a2 2 0 1 1 0-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">模组下载</span><span hidden class="description">打开「下载 → Mod」，启用中文名，按游戏版本和加载器筛选。来源选「全部」，就能同时查看 Modrinth 和 CurseForge 上的发布版本。</span></button>
-          <button class="feature shader" data-example="shader" data-summary="切换光影和资源包，翻看实景预览，选好后添加到游戏。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">光影与资源包</span><span hidden class="description">进入「下载 → 光影包」，可以查看介绍与可用版本。在「版本设置」中，还能检查光影包和资源包的更新。</span></button>
+        <div class="feature-rail ux u039 u039-tabs" role="tablist" aria-label="启动器功能">
+          <span class="u039-pill" aria-hidden="true"></span>
+          <a class="feature u039-tab layouts" role="tab" aria-selected="true" data-example="home" href="./assets/live/library.jpg" data-summary="34 种组件自己排，时钟、服务器状态和版本入口都能单独开关。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h7v9H3zM14 4h7v5h-7zM3 17h7v3H3zM14 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">自定义主页</span><span hidden class="description">在「设置 → 主题 → 主页布局」里选择「自定义布局」，点「编辑布局」就能拖动和缩放组件。时钟、玩家模型、版本入口等都可以单独摆放；编辑时先显示常用设置，也能用搜索找到高级选项。</span></a>
+          <a class="feature u039-tab meadow" role="tab" aria-selected="false" data-example="wallpaper" href="./assets/live/fml-gallery.jpg" data-summary="把本机 Wallpaper Engine 壁纸铺到主页，组件和按钮留在原位。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M16 8h.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">Wallpaper Engine</span><span hidden class="description">打开「设置 → 主题 → 界面主题 → Wallpaper Engine 壁纸」，从本机已安装的列表里选择场景、网页或视频壁纸。新下载的壁纸刷新列表后会出现。开启静态模式后只显示预览图，主页组件和按钮留在原位。</span></a>
+          <a class="feature u039-tab join" role="tab" aria-selected="false" data-example="room" href="./assets/live/fml-join.jpg" data-summary="建房、发邀请、等朋友进来。成员和连接延迟都能在房间里看到。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3 3 0 0 1 0 6m1 3q4 0 4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">好友联机</span><span hidden class="description">在「联机」里创建房间，点击「复制邀请信息」发给朋友。朋友在「加入房间」中粘贴邀请即可加入。组网成功后，在游戏里开放世界或连接服务器。</span></a>
+          <a href="./assets/live/fml-skin-list.jpg" class="feature u039-tab skins" role="tab" aria-selected="false" data-example="skin" data-summary="把主页布局和主题打包成 .fmlskin，发给朋友，拖进启动器就能用。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 21a9 9 0 1 1 8-9c0 3-2 4-4 4h-3c-3 0 2 5-1 5zM7 11h.2M10 7h.2M15 7h.2M17 11h.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">启动器皮肤</span><span hidden class="description">在「设置 → 启动器皮肤」中导出当前主页，把 .fmlskin 文件分享给朋友。朋友把文件拖进启动器，就能预览并应用你的布局和主题。</span></a>
+          <button class="feature u039-tab appearance" type="button" role="tab" aria-selected="false" data-example="player" data-summary="12 款示例皮肤，披风也能换。拖动角色看背面，也可以试试行走动作。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l2-1q3 5 6 0l2 1 5 4-3 4-2-1v10H7V11l-2 1-3-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">玩家外观</span><span hidden class="description">点击主页头像，进入「皮肤披风」管理皮肤，选择或取消已拥有的披风。打开「账号」，拖动 3D 角色查看背面，也可以开启行走动作。</span></button>
+          <button class="feature u039-tab versions" type="button" role="tab" aria-selected="false" data-example="versions" data-summary="原版与模组版本分开管理，每个版本单独设置 Java、内存和游戏目录。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">版本管理</span><span hidden class="description">从「版本选择」安装原版，按需搭配 Forge、NeoForge、Fabric 或 OptiFine。也能添加已有的 .minecraft、versions 或单个版本目录，或导入 Modrinth .mrpack、CurseForge .zip 整合包。每个版本的 Java、内存和游戏目录单独保存。</span></button>
+          <button class="feature u039-tab mods" type="button" role="tab" aria-selected="false" data-example="mods" data-summary="中英文名都能搜，按游戏版本和加载器筛选，再选要装进哪个版本。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 1 1 4 0h6v6a2 2 0 1 0 0 4v6h-6a2 2 0 1 0-4 0H4v-6a2 2 0 1 1 0-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">模组下载</span><span hidden class="description">打开「下载 → Mod」，启用中文名，按游戏版本和加载器筛选。来源选「全部」时，能同时查看 Modrinth 和 CurseForge 上的发布版本。在「版本设置」里可以批量启用或停用 Mod，也能检查 Mod、资源包和光影包的更新。</span></button>
+          <button class="feature u039-tab shader" type="button" role="tab" aria-selected="false" data-example="shader" data-summary="先翻实景截图，再挑光影包或资源包，装到指定版本。" aria-controls="experience"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="category">光影与资源包</span><span hidden class="description">进入「下载 → 光影包」，可以查看介绍与可用版本。在「版本设置」中，还能检查光影包和资源包的更新。</span></button>
         </div>
-        <div id="experience" aria-labelledby="viewer-title">
+        <div id="experience" role="tabpanel" aria-labelledby="viewer-title">
           <label class="feature-picker">切换功能
             <select id="pick-feature"></select>
           </label>
@@ -107,18 +134,18 @@
           <a class="picture" target="_blank" rel="noopener" aria-label="在新标签页中查看原图"><img width="1440" height="900" alt=""></a>
           <div class="example" id="home-example" hidden>
             <div class="desktop" aria-label="启动器主页示例">
-              <span class="greeting">欢迎回家，船长。</span>
+              <span class="greeting">欢迎回来，小舟。</span>
               <b id="clock">18:24</b>
               <button id="quick-look" aria-controls="experience"><span class="mini" aria-hidden="true"></span><span>试穿 12 款皮肤 <svg aria-hidden="true"><use href="#next"/></svg></span></button>
               <span id="server">湖畔小镇 <small>在线 3 / 8</small></span>
               <span id="version">游戏版本 <small>1.21.1 · Fabric</small></span>
               <button class="watch" data-open="film"><svg aria-hidden="true"><use href="#layers"/></svg>查看实机步骤</button>
             </div>
-            <div class="choices" id="widgets">
+            <div class="choices ux" id="widgets">
               <b>主页组件</b>
-              <label><input type="checkbox" checked value="clock">时钟</label>
-              <label><input type="checkbox" checked value="server">服务器状态</label>
-              <label><input type="checkbox" checked value="version">版本选择</label>
+              <label class="u433-row"><input class="u433-in" type="checkbox" checked value="clock"><span class="u433-cb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>时钟</label>
+              <label class="u433-row"><input class="u433-in" type="checkbox" checked value="server"><span class="u433-cb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>服务器状态</label>
+              <label class="u433-row"><input class="u433-in" type="checkbox" checked value="version"><span class="u433-cb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>版本选择</label>
               <button class="primary" id="to-skin">分享主页 <svg aria-hidden="true"><use href="#next"/></svg></button>
             </div>
             <div class="choices" id="presets">
@@ -180,7 +207,7 @@
               </div>
             </div>
             <div class="wall-library">
-              <b>本机壁纸 <small>精选 6 款</small></b>
+              <b>本机壁纸 <small>示例 6 款</small></b>
               <div id="wall-list">
                 <button aria-pressed="true" data-video="elaina"><img src="./assets/live/elaina.jpg" alt="">伊蕾娜</button>
                 <button aria-pressed="false" data-video="bocchi"><img src="./assets/live/bocchi.jpg" alt="">波奇酱</button>
@@ -333,7 +360,7 @@
               <button class="primary"></button><span role="status"></span>
             </div>
           </div>
-          <details class="learn"><summary>在启动器中使用</summary><p id="viewer-text"></p></details>
+          <details class="learn"><summary>在启动器里怎么用</summary><p id="viewer-text"></p></details>
         </div>
       </div>
     </section>
@@ -347,6 +374,113 @@
       </div>
       <img id="layout-shot" src="./assets/live/fml-layouts.jpg" loading="lazy" alt="FMLauncher 主页布局">
     </dialog>
+    <section id="manual" class="wrap manual" aria-labelledby="manual-title">
+      <span class="section-kicker">启动器功能</span>
+      <div class="manual-head">
+        <h2 id="manual-title">最值得炫耀的<span class="grad-text">作用</span></h2>
+  
+      </div>
+      <div class="manual-grid">
+        <article class="manual-card">
+          <div class="manual-top"><span class="manual-num" aria-hidden="true">01</span><span class="manual-tag">主页</span></div>
+          <h3>主页布局</h3>
+          <p class="manual-where"><span>位置</span>设置 → 主题 → 主页布局</p>
+          <p class="manual-desc">选「自定义布局」后，组件可以拖动、缩放。常用的留在明面上，用不到的关掉，主页不必是一张固定的背景图。</p>
+          <ul class="manual-list">
+            <li>34 种组件：时钟、版本入口、玩家模型、服务器状态等</li>
+            <li>保持常用设置与高级选项</li>
+          </ul>
+          <div class="manual-links"><a class="manual-link" href="#features" data-demo-link="home">打开主页演示 <svg aria-hidden="true"><use href="#next"/></svg></a></div>
+        </article>
+        <article class="manual-card">
+          <div class="manual-top"><span class="manual-num" aria-hidden="true">02</span><span class="manual-tag">主页</span></div>
+          <h3>WallPaper动态壁纸</h3>
+          <p class="manual-where"><span>位置</span>设置 → 主题 → 界面主题 → Wallpaper Engine 壁纸</p>
+          <p class="manual-desc">背景可以直接用本机 Wallpaper Engine 里的动态壁纸。场景、网页和视频都能选，新下载的壁纸刷新一下列表就会出来。</p>
+          <ul class="manual-list">
+            <li>壁纸来自本机已安装的 Wallpaper Engine 列表</li>
+            <li>开启静态模式后只显示预览图，不会播放动画，降低占用</li>
+            <li>换壁纸不会挪动主页上的组件和按钮</li>
+          </ul>
+          <div class="manual-links"><a class="manual-link" href="#features" data-demo-link="wallpaper">打开壁纸演示 <svg aria-hidden="true"><use href="#next"/></svg></a></div>
+        </article>
+        <article class="manual-card">
+          <div class="manual-top"><span class="manual-num" aria-hidden="true">03</span><span class="manual-tag">游戏</span></div>
+          <h3>版本与 Java</h3>
+          <p class="manual-where"><span>位置</span>主页 → 版本选择 / 版本设置</p>
+          <p class="manual-desc">新装游戏、添加已有目录、导入整合包，都从「版本选择」开始。每个版本的 Java、内存和游戏目录单独保存，切版本不用重设。</p>
+          <ul class="manual-list">
+            <li>支持原版，以及 Forge、NeoForge、Fabric、OptiFine</li>
+            <li>可以添加 .minecraft、versions 或单个版本文件夹</li>
+            <li>启动前检查并补全缺失文件，缺少 Java 可以按提示下载或手动指定</li>
+          </ul>
+          <div class="manual-links"><a class="manual-link" href="#features" data-demo-link="versions">打开版本演示 <svg aria-hidden="true"><use href="#next"/></svg></a></div>
+        </article>
+        <article class="manual-card">
+          <div class="manual-top"><span class="manual-num" aria-hidden="true">04</span><span class="manual-tag">游戏</span></div>
+          <h3>模组与整合包</h3>
+          <p class="manual-where"><span>位置</span>下载 → Mod / 版本设置</p>
+          <p class="manual-desc">找 Mod 不用背英文名，也不用在两个网站之间来回翻。搜索、筛选、安装和后续更新，都在「下载」和「版本设置」里完成。</p>
+          <ul class="manual-list">
+            <li>按游戏版本和加载器筛选，输入中文名也能搜到</li>
+            <li>来源选「全部」时，同时查看 Modrinth 和 CurseForge 的版本</li>
+            <li>批量启用或停用 Mod，检查 Mod、资源包和光影包更新</li>
+            <li>支持导入 Modrinth .mrpack 和 CurseForge .zip，也可以拖进窗口</li>
+          </ul>
+          <div class="manual-links"><a class="manual-link" href="#features" data-demo-link="mods">打开模组演示 <svg aria-hidden="true"><use href="#next"/></svg></a></div>
+        </article>
+        <article class="manual-card">
+          <div class="manual-top"><span class="manual-num" aria-hidden="true">05</span><span class="manual-tag">游戏</span></div>
+          <h3>存档、备份与地图</h3>
+          <p class="manual-where"><span>位置</span>版本设置 → 存档管理 / 备份</p>
+          <p class="manual-desc">存档和 Mod 跟着各自的游戏版本走。想调整整合包时，可以先把 Mod、配置和存档一起打包，出了问题再还原。</p>
+          <ul class="manual-list">
+            <li>「查看地图」能拖动、缩放世界地图，看到玩家最后的位置，右键标记基地和探索目标</li>
+            <li>「备份」可将 Mod、配置和存档一起打包，也能开启启动前自动备份</li>
+            <li>「概览 → 游戏文件夹」直接打开目录：存档在 saves，Mod 在 mods</li>
+          </ul>
+        </article>
+        <article class="manual-card">
+          <div class="manual-top"><span class="manual-num" aria-hidden="true">06</span><span class="manual-tag">游戏</span></div>
+          <h3>好友联机</h3>
+          <p class="manual-where"><span>位置</span>联机</p>
+          <p class="manual-desc">房主在「联机」页创建房间，复制邀请信息发给朋友。朋友在「加入房间」里粘贴邀请信息，组网成功后就能开世界或者连服务器。</p>
+          <ul class="manual-list">
+            <li>创建房间时可以填房间名称和人数上限</li>
+            <li>房间内能查看成员、虚拟 IP、连接方式和延迟</li>
+          </ul>
+          <div class="manual-links"><a class="manual-link" href="#features" data-demo-link="room">打开联机演示 <svg aria-hidden="true"><use href="#next"/></svg></a></div>
+        </article>
+        <article class="manual-card">
+          <div class="manual-top"><span class="manual-num" aria-hidden="true">07</span><span class="manual-tag">外观</span></div>
+          <h3>皮肤包与角色预览</h3>
+          <p class="manual-where"><span>位置</span>设置 → 启动器皮肤 / 账号</p>
+          <p class="manual-desc">主页布局和主题可以打包成 .fmlskin 文件，发给朋友或拖进启动器预览。账号页则用来查看角色本身：皮肤、披风和行走动作。</p>
+          <ul class="manual-list">
+            <li>在「启动器皮肤」导出当前主页，或把收到的皮肤包拖进主窗口</li>
+            <li>预览无误后点「完成」，应用布局和主题</li>
+            <li>在「账号」拖动 3D 模型，从不同角度查看皮肤、披风和行走</li>
+          </ul>
+          <div class="manual-links">
+            <a class="manual-link" href="#features" data-demo-link="skin">打开皮肤包演示 <svg aria-hidden="true"><use href="#next"/></svg></a>
+            <a class="manual-link" href="#features" data-demo-link="player">打开角色演示 <svg aria-hidden="true"><use href="#next"/></svg></a>
+          </div>
+        </article>
+        <article class="manual-card">
+          <div class="manual-top"><span class="manual-num" aria-hidden="true">08</span><span class="manual-tag">日常</span></div>
+          <h3>快捷启动与维护</h3>
+          <p class="manual-where"><span>位置</span>设置 → 其他 / 任务记录 / 更多</p>
+          <p class="manual-desc">游戏之外的杂事，启动器也给了固定入口：中断的安装可以接着下，缓存能先看再清，系统托盘也能直接切版本、启动游戏。</p>
+          <ul class="manual-list">
+            <li>开启「最小化到系统托盘」后，单击托盘图标切换版本、查看下载进度或启动游戏，双击还原窗口</li>
+            <li>安装中断时，在「任务记录」里点「继续安装」，复用已经校验过的文件</li>
+            <li>「资源缓存」会列出磁盘占用，预览后再决定清理哪些内容</li>
+            <li>启动失败可以看「错误详情」；提供日志前，先预览诊断包，再导出 ZIP</li>
+          </ul>
+          <div class="manual-links"><a class="manual-link" href="#guide">查看安装步骤 <svg aria-hidden="true"><use href="#next"/></svg></a></div>
+        </article>
+      </div>
+    </section>
     <section id="download" class="wrap">
       <video class="download-wall" muted loop playsinline preload="none" aria-hidden="true"
         poster="./assets/live/spring-path.webp" src="./assets/live/spring-path.mp4"></video>
@@ -359,19 +493,40 @@
       <h2>三步开始游戏</h2>
       <div class="glass instructions">
       <ol>
-        <li><h3>安装运行环境</h3><p>选择 Windows x64 版的 .NET 10 Desktop Runtime。已安装的玩家可以直接跳到下一步。</p>
+        <li><h3>安装运行环境</h3><p>先装 Windows x64 版的 .NET 10 桌面运行时（.NET Desktop Runtime）。装过可以直接跳到下一步。</p>
           <a href="https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0">获取 .NET 10 <svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
-        <li><h3>解压启动器</h3><p>将下载的 ZIP 完整解压到可写文件夹，双击 <code>FocusMinecraftLauncher.exe</code>。</p>
+        <li><h3>解压启动器</h3><p>把下载的 ZIP 完整解压到有写入权限的文件夹，双击 <code>FocusMinecraftLauncher.exe</code>。</p>
           <a data-download href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases/latest">下载 FMLauncher <svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
-        <li><h3>进入你的世界</h3><p>添加账号后，在主页打开「版本选择」。安装游戏或导入整合包，点击「开始游戏」。</p>
+        <li><h3>登录并启动游戏</h3><p>打开「账号」，登录 Microsoft 账号或添加离线账号。回到主页点「版本选择」，安装游戏或导入整合包，再点「开始游戏」。</p>
           <a href="https://github.com/Voltucit/FocusMinecraft-Launcher#readme">查看使用说明 <svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
       </ol>
       </div>
       <h2>常见问题</h2>
-      <div class="glass faq">
-      <details><summary>已经装了 Minecraft，还要重新下载吗？</summary><p>在「版本选择」中点击「添加已有文件夹」，选择 .minecraft、versions 或单个版本目录。启动时会检查并补全缺失的游戏文件。</p></details>
-      <details><summary>找不到合适的 Java 怎么办？</summary><p>启动器需要 .NET，游戏本身需要 Java。启动游戏时可以按提示下载匹配的 Java，或手动选中本机的 java.exe。</p></details>
-      <details><summary>如何更新启动器？</summary><p>打开「更多」，点击「检查更新」，下载完成后选择「重启并更新」。也可以在 <a href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases">历史版本</a> 中手动下载。</p></details>
+      <div class="ux u044 faq" aria-label="常见问题">
+        <div class="u044-it open">
+          <button class="u044-q" type="button" aria-expanded="true"><span class="u044-n">01</span><span class="u044-t">已经装了 Minecraft，还要重新下载吗？</span><span class="u044-pm" aria-hidden="true"></span></button>
+          <div class="u044-body" role="region"><div><div class="u044-a"><p>在「版本选择」中点击「添加已有文件夹」，选择 .minecraft、versions 或单个版本目录。启动时会检查并补全缺失的游戏文件。</p></div></div></div>
+        </div>
+        <div class="u044-it">
+          <button class="u044-q" type="button" aria-expanded="false"><span class="u044-n">02</span><span class="u044-t">找不到合适的 Java 怎么办？</span><span class="u044-pm" aria-hidden="true"></span></button>
+          <div class="u044-body" role="region"><div><div class="u044-a"><p>启动器需要 .NET，游戏本身需要 Java。启动游戏时可以按提示下载匹配的 Java，或手动选中本机的 java.exe。</p></div></div></div>
+        </div>
+        <div class="u044-it">
+          <button class="u044-q" type="button" aria-expanded="false"><span class="u044-n">03</span><span class="u044-t">如何更新启动器？</span><span class="u044-pm" aria-hidden="true"></span></button>
+          <div class="u044-body" role="region"><div><div class="u044-a"><p>打开「更多」，点击「检查更新」，下载完成后选择「重启并更新」。也可以在 <a href="https://github.com/Voltucit/FocusMinecraft-Launcher/releases">历史版本</a> 中手动下载。</p></div></div></div>
+        </div>
+        <div class="u044-it">
+          <button class="u044-q" type="button" aria-expanded="false"><span class="u044-n">04</span><span class="u044-t">整合包怎么导入？</span><span class="u044-pm" aria-hidden="true"></span></button>
+          <div class="u044-body" role="region"><div><div class="u044-a"><p>在主页「版本选择」里点「导入整合包」，选择 Modrinth 的 .mrpack 或 CurseForge 的 .zip。也可以直接把整合包文件拖进启动器窗口。</p></div></div></div>
+        </div>
+        <div class="u044-it">
+          <button class="u044-q" type="button" aria-expanded="false"><span class="u044-n">05</span><span class="u044-t">存档和 Mod 放在哪里？</span><span class="u044-pm" aria-hidden="true"></span></button>
+          <div class="u044-body" role="region"><div><div class="u044-a"><p>打开「版本设置 → 概览 → 游戏文件夹」。存档在 saves 文件夹，Mod 在 mods 文件夹。整理整合包前，可以在「备份」里把 Mod、配置和存档一起打包，也可以开启启动前自动备份。</p></div></div></div>
+        </div>
+        <div class="u044-it">
+          <button class="u044-q" type="button" aria-expanded="false"><span class="u044-n">06</span><span class="u044-t">启动失败时怎么提供日志？</span><span class="u044-pm" aria-hidden="true"></span></button>
+          <div class="u044-body" role="region"><div><div class="u044-a"><p>先点「查看错误详情」，里面会写出错阶段、原因和处理建议。提交 <a href="https://github.com/Voltucit/FocusMinecraft-Launcher/issues/new">Issue</a> 时附上启动器版本、游戏版本、复现步骤和错误编号。需要日志时，先在启动器里预览诊断包，确认内容后再导出 ZIP。</p></div></div></div>
+        </div>
       </div>
     </section>
   </main>
