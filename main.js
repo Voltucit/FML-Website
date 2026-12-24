@@ -129,6 +129,64 @@ function setButton(button, icon, label) {
   button.setAttribute('aria-label', label)
 }
 
+// Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219
+// Keep theme switching in main.js: older cached HTML does not know about the new lucian/ scripts.
+function initThemeToggle() {
+  const button = $('#theme')
+  const root = document.documentElement
+  if (!button) return
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const meta = $('meta[name="theme-color"]')
+  const isDark = () => root.dataset.theme === 'dark'
+
+  function sync() {
+    const dark = isDark()
+    button.title = dark ? '切换浅色模式' : '切换深色模式'
+    button.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式')
+    button.setAttribute('aria-pressed', String(dark))
+    if (meta) meta.content = dark ? '#120d1d' : '#f8f3f8'
+  }
+
+  function apply() {
+    root.dataset.theme = isDark() ? 'light' : 'dark'
+    sync()
+    const key = document.body.classList.contains('launcher') ? 'fml-studio-theme' :
+      document.querySelector('.catalog') ? 'fml-product-theme' : 'fml-theme'
+    try { localStorage.setItem(key, root.dataset.theme) } catch {}
+  }
+
+  button.addEventListener('click', () => {
+    const rect = button.getBoundingClientRect()
+    const x = rect.left + rect.width / 2
+    const y = rect.top + rect.height / 2
+    root.style.setProperty('--fml-reveal-x', x.toFixed(1) + 'px')
+    root.style.setProperty('--fml-reveal-y', y.toFixed(1) + 'px')
+    root.style.setProperty('--fml-reveal-r', (
+      Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 24
+    ) + 'px')
+
+    let applied = false
+    function commit() {
+      if (applied) return
+      applied = true
+      apply()
+    }
+    if (!document.startViewTransition || motion.matches) { commit(); return }
+    try {
+      const transition = document.startViewTransition(commit)
+      if (transition && transition.finished && transition.finished.catch) transition.finished.catch(() => {})
+    } catch {
+      commit()
+    }
+    // A partial or stalled View Transition implementation must never leave the button dead.
+    setTimeout(commit, 160)
+  })
+
+  sync()
+  window.__fmlThemeToggleReady = true
+}
+initThemeToggle()
+
 const nav = $('#nav')
 const menu = $('#menu-toggle')
 function showNav(open) {

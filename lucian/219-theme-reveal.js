@@ -1,5 +1,7 @@
 // Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219
+// Compatibility entry for pages cached before the toggle moved into main.js.
 (function () {
+  if (window.__fmlThemeToggleReady) return
   var btn = document.getElementById('theme')
   var root = document.documentElement
   if (!btn) return
@@ -30,10 +32,21 @@
     root.style.setProperty('--fml-reveal-x', x.toFixed(1) + 'px')
     root.style.setProperty('--fml-reveal-y', y.toFixed(1) + 'px')
     root.style.setProperty('--fml-reveal-r', radius + 'px')
-    if (document.startViewTransition && !reduced.matches) {
-      var transition = document.startViewTransition(applyTheme)
-      if (transition.finished) transition.finished.catch(function () {})
-    } else applyTheme()
+    var applied = false
+    function commit() {
+      if (applied) return
+      applied = true
+      applyTheme()
+    }
+    if (!document.startViewTransition || reduced.matches) { commit(); return }
+    try {
+      var transition = document.startViewTransition(commit)
+      if (transition && transition.finished && transition.finished.catch) transition.finished.catch(function () {})
+    } catch (e) {
+      commit()
+    }
+    setTimeout(commit, 160)
   })
   labels()
+  window.__fmlThemeToggleReady = true
 })()
