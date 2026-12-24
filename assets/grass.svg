@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 108">
+  <defs>
+    <pattern id="soil" patternUnits="userSpaceOnUse" width="32" height="32">
+      <path fill="#9e603c" d="M0 0H32V32H0z"/>
+      <path fill="#b77850" d="M8 0h8v8H8zm8 16h8v8h-8zM0 24h8v8H0z"/>
+      <path fill="#74422d" d="M0 8h8v8H0zm24-8h8v8h-8zM8 24h8v8H8z"/>
+    </pattern>
+    <pattern id="leaf" patternUnits="userSpaceOnUse" width="32" height="24">
+      <path fill="#82bc4e" d="M0 0H32V24H0z"/>
+      <path fill="#97d45b" d="M0 0h16v8H0zm24 8h8v8h-8z"/>
+      <path fill="#6ca945" d="M8 16h16v8H8zm8-16h8v8h-8z"/>
+    </pattern>
+    <g id="side">
+      <path fill="url(#soil)" d="M0 0H64V64H0z"/>
+      <path fill="url(#leaf)" d="M0 0h64v16h-8v8h-8v8h-8V16H24v8H8v-8H0z"/>
+    </g>
+  </defs>
+  <g transform="matrix(.75 .40625 0 .875 0 26)"><use href="#side"/><path fill="#123d23" opacity=".18" d="M0 0H64V64H0z"/></g>
+  <g transform="matrix(.75 -.40625 0 .875 48 52)"><use href="#side"/><path fill="#182526" opacity=".45" d="M0 0H64V64H0z"/></g>
+  <g transform="matrix(.75 .40625 -.75 .40625 48 0)"><path fill="url(#leaf)" d="M0 0H64V64H0z"/></g>
+</svg>

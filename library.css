@@ -1,0 +1,193 @@
+/* 游戏管理 */
+.workbench .library.example:not(#home-example) {
+  grid-template-columns: minmax(0,1fr) clamp(242px,21vw,320px);
+  color: var(--ink);
+  container-type: inline-size;
+  font-size: 15px;
+}
+.workbench #versions-example.library.example { grid-template-columns: minmax(220px,34%) minmax(0,1fr) }
+.library > div { min-width: 0; padding: clamp(16px,2.5cqw,32px) }
+.game-list,.mod-browser,.gallery-view { background: #151a24 }
+.library :is(input:not([type=range]),select,.muted) {
+  font: inherit; font-size: 14px; color: var(--ink); min-width: 0; max-width: 100%; border-radius: 9px;
+  background: var(--base); border: 1px solid var(--line); padding: 10px;
+}
+.library button { border-radius: 9px; font-weight: 600; padding: 10px; border: 1px solid transparent }
+.library button:disabled { opacity: .55; cursor: not-allowed }
+.library button:where(:not(.primary)):hover { background: var(--tap); color: var(--blue) }
+.library button[aria-pressed=true] { background: #73eac219; color: var(--blue); border-color: #73eac251 }
+.library small,.library [role=status],#game-status { font-size: 13px; color: var(--text); line-height: 1.55 }
+.library p { color: var(--text); line-height: 1.7 }
+.library h3 { font-size: clamp(20px,2.7cqw,27px); line-height: 1.24; overflow-wrap: anywhere }
+#instances,#mod-list { display: grid; gap: 6px; margin: 14px 0 }
+:is(#instances,#mod-list) button,#scene-list button {
+  display: flex; align-items: center; gap: 12px; text-align: left; overflow-wrap: anywhere; min-width: 0;
+}
+:is(#instances,#mod-list,#scene-list) img { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; flex: none }
+:is(#instances,#mod-list) small { display: block; font-weight: 500; margin-top: 2px }
+#new-game { width: 100%; color: var(--blue); font-weight: 600 }
+.game-banner { background: center / cover; border-radius: 12px; padding: clamp(16px,3cqw,32px) }
+.game-banner h3 { margin: 6px 0 }
+.game-banner small { color: #a1f7d9; font-weight: 650 }
+.game-banner span { font-weight: 550; font-size: 14px; color: #eff5ff }
+.game-settings label { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line) }
+.game-settings label :is(select,input:not([type=range])) { width: 59% }
+#game-memory { flex: 1; accent-color: var(--blue); min-width: 48px }
+#game-options output { min-width: 60px; text-align: right; color: var(--blue) }
+#game-status,#install-game button { margin-top: 16px }
+.mod-filters { display: flex; gap: 8px }
+#mod-search { flex: 1; width: 100% }
+#mod-list { margin-bottom: 0; gap: 3px }
+#no-mod button { color: var(--blue) }
+.resource-info { display: flex; flex-direction: column; gap: 12px; justify-content: center }
+.resource-info img { border-radius: 14px }
+.resource-info small { color: var(--blue); font-weight: 600 }
+.resource-info label { display: grid; gap: 6px; font-size: 14px; margin-top: 8px; font-weight: 600 }
+.resource-info select { width: 100% }
+.resource-info [role=status] { overflow-wrap: anywhere }
+.library .gallery-view { padding: 0; align-self: center }
+#resource-types,#scene-list { display: flex; padding: 12px; gap: 6px }
+#resource-types button { min-width: 90px; padding: 6px 12px }
+.gallery-photo { position: relative; aspect-ratio: 16/9; background: var(--base) }
+.gallery-photo img { display: block; width: 100%; height: 100%; object-fit: cover; position: absolute }
+.gallery-photo button,.gallery-photo small { position: absolute; background: #091325a8; color: white; backdrop-filter: blur(9px) }
+.gallery-photo button { top: 50%; transform: translateY(-50%); left: 10px; border-radius: 50%; display: grid; place-items: center }
+.gallery-photo button:last-of-type { left: auto; right: 10px }
+.library .gallery-photo button:hover { background: #0c1e2ae0 }
+.gallery-photo small { right: 12px; bottom: 12px; padding: 3px 10px; border-radius: 6px }
+#scene-list button { flex: 1; gap: 9px; font-size: 14px; line-height: 1.25 }
+#scene-list img { width: 34px; height: 34px }
+@media (max-width: 1010px) {
+  .workbench .library.example:not(#home-example),.workbench #versions-example.library.example { grid-template-columns: minmax(0,1fr) }
+  #instances { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  #instances button { flex-direction: column; text-align: center; padding: 6px 3px }
+  #instances small { font-size: 12px }
+  #mod-list { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #mod-list button { padding: 7px; font-size: 14px; gap: 8px }
+  #mod-list small,.resource-info > img { display: none }
+  #mod-list img { width: 28px; height: 28px }
+  .resource-info { gap: 8px }
+  .resource-info label { margin-top: 2px }
+}
+@container (max-width: 450px) {
+  .library > div { padding: 12px }
+  .library :is(input:not([type=range]),select) { font-size: 13px; padding: 8px 5px }
+  .game-settings label { gap: 6px; font-size: 14px }
+  #mod-list button,#instances button { font-size: 13px }
+  #mod-list button:last-child { grid-column: 1/-1 }
+  #scene-list { padding: 7px }
+  #scene-list button { flex-direction: column; text-align: center; padding: 6px 3px; font-size: 12px; gap: 5px }
+  #scene-list img { width: 23px; height: 23px }
+  .gallery-photo button { padding: 7px }
+}
+
+/* 首页和下载区 */
+.opening::before {
+  background: radial-gradient(ellipse 58% 78% at 80% 54%,#4cdbab54,transparent),
+    linear-gradient(150deg,transparent 24%,var(--base) 62%,#30bb901a);
+}
+.opening .kicker {
+  width: fit-content; padding: 6px 15px 6px 9px; gap: 9px;
+  border: 1px solid color-mix(in srgb,var(--blue) 18%,transparent);
+  border-radius: 12px; color: var(--blue); background: var(--tap); font-size: 15px;
+}
+.kicker .cube { width: 24px }
+.opening .pitch p { text-wrap: balance }
+.pitch h1 span { background: linear-gradient(transparent 81%,#54edb442 81% 94%,transparent 94%) }
+.pitch .primary { box-shadow: 0 10px 25px -8px #07896877 }
+.product .meta { flex-wrap: wrap; row-gap: 4px }
+.product #features { margin-top: clamp(64px,7vw,112px) }
+.try-intro { text-align: center; font-size: 16px; color: var(--text); margin: 12px auto 0; text-wrap: balance }
+.workbench { box-shadow: 0 30px 76px -28px #081e3a70,0 6px 18px #14413612 }
+.feature-rail .feature[aria-pressed=true] { box-shadow: inset 3px 0 var(--blue) }
+.product #download {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin-top: clamp(72px,8vw,132px);
+  padding-block: clamp(46px,5.4vw,84px);
+  background: #191825;
+  box-shadow: 0 18px 48px -24px #0d433d73;
+}
+.download-wall {
+  position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 47%; pointer-events: none;
+}
+.product #download::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(95deg,#081913ee,#102019bd 25%,transparent 50%,transparent 66%,#0c1b17c9 88%);
+}
+.product #download h2 { font-size: clamp(28px,3.1vw,48px) }
+.product #download .get { flex-direction: column; flex: none; gap: 13px }
+.product #download .primary { padding: 17px 34px; font-size: 18px; box-shadow: 0 8px 25px #001e215e }
+.release-line { display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; margin-top: 17px; color: #d6eee7; font-size: 14px; text-wrap: balance }
+.release-line a { font-weight: 650; color: #98f1d1; padding: 4px 10px; background: #98f1d116; border: 1px solid #98f1d139; border-radius: 8px }
+.release-line svg { width: 1em; height: 1em }
+.product #release { color: white; font-size: 14px; text-shadow: 0 1px 6px #001619 }
+.product #guide a:hover,.release-line a:hover { text-decoration: underline }
+.product #guide { margin-top: clamp(60px,7vw,104px) }
+#guide h2 { text-align: center }
+#guide .instructions { border: 0; box-shadow: none; background: none; padding: 0 }
+#guide ol { display: grid; gap: 18px }
+#guide li {
+  display: flex; flex-direction: column; align-items: start; padding: clamp(22px,2vw,32px);
+  border: 1px solid var(--line); border-radius: 18px;
+  background: linear-gradient(145deg,var(--tap),transparent 70%),var(--base);
+}
+#guide li::before {
+  content: counter(steps,decimal-leading-zero); position: static; margin-bottom: 18px;
+  width: 46px; font: 800 20px Figtree,sans-serif; color: var(--on-action); background: var(--action);
+}
+#guide li h3 { font-size: 21px; padding: 0 }
+#guide li a { margin-top: auto; padding-top: 14px }
+#guide li p { overflow-wrap: anywhere; text-wrap: pretty }
+#guide li code { font-size: .9em }
+#guide .faq { border-radius: 18px; background: var(--base) }
+#guide details[open] summary { color: var(--blue) }
+@media (min-width: 950px) {
+  #guide ol { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  .product #download::before { background: linear-gradient(95deg,#081913f5,#102019d9 34%,transparent 52%,#10201935 62%,#0c1b17db 82%) }
+  #download .release-line { max-width: 31vw; text-shadow: 0 1px 4px #111521 }
+}
+@media (max-width: 720px) {
+  .opening .kicker { margin-inline: auto; font-size: 13px }
+  .try-intro { font-size: 14px }
+  .product #download { padding-top: clamp(138px,40vw,220px) }
+  .download-wall { height: clamp(252px,74vw,390px); mask-image: linear-gradient(#000 60%,transparent) }
+  .product #download::before { background: linear-gradient(transparent 12%,#08191333 24%,#081913ef 47%,#081913 55%) }
+  .product #download .get { margin-top: 10px }
+  .release-line { justify-content: center }
+  #guide li::before { position: absolute; top: 18px; left: 20px; width: 36px; font-size: 16px }
+  #guide li h3 { padding-left: 46px; margin-bottom: 6px; font-size: 19px }
+  #guide li a { padding-top: 6px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pitch > *,.showcase { animation: rise-in .75s cubic-bezier(.2,.7,.22,1) backwards }
+  .pitch h1 { animation-delay: .09s }
+  .pitch p,.showcase { animation-delay: .18s }
+  .pitch .actions { animation-delay: .27s }
+  .pitch .meta { animation-delay: .34s }
+  .workbench .example:not([hidden]) { animation: switch-panel .55s cubic-bezier(.2,.7,.25,1) backwards }
+  .workbench .example:not([hidden]) > :is(.resource-info,.game-settings,.wall-library,.wardrobe,.pack-body,.room-flow) {
+    animation: switch-panel .52s .1s backwards;
+  }
+  @supports (animation-timeline: view()) {
+    #try-it,.try-intro,.workbench,#download,#guide h2,#guide li,#guide .faq {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 22vh;
+    }
+    .workbench,#download,#guide .faq { animation-range-end: entry 38vh }
+    #download .get {
+      animation: switch-panel linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 24vh;
+    }
+    @media (min-width: 950px) {
+      #guide li:nth-child(2) { animation-range: entry 6vh entry 28vh }
+      #guide li:nth-child(3) { animation-range: entry 12vh entry 34vh }
+    }
+  }
+}
+@keyframes switch-panel { from { opacity: 0; transform: translateX(22px) } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(54px) scale(.975) } to { opacity: 1; transform: none } }

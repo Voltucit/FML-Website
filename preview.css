@@ -1,0 +1,419 @@
+/* 两个布局共用实机素材和交互面板。 */
+:root {
+  --base: #f6f9f8;
+  --paper: white;
+  --ink: #122727;
+  --text: #506564;
+  --blue: #057561;
+  --line: #14362e20;
+  --tap: #04896b0d;
+  --bar: #ffffffee;
+  --action: #087961;
+  --on-action: white;
+}
+:root[data-theme="dark"],.workbench {
+  color-scheme: dark;
+  --base: #11151d;
+  --paper: #1c212c;
+  --ink: #f5f8fc;
+  --text: #abb6c6;
+  --blue: #77dfc5;
+  --line: #c2d5ef1c;
+  --tap: #82dfcb12;
+  --bar: #171d26f5;
+  --action: #79e1c2;
+  --on-action: #102d25;
+}
+body,.brand,h1,h2,h3 { font-family: Figtree,"Microsoft YaHei UI","PingFang SC",sans-serif }
+.brand { font-size: 23px; font-weight: 800; letter-spacing: -.04em; gap: 10px }
+.brand img { width: 35px; height: 35px }
+.primary { background: var(--action); color: var(--on-action); justify-content: center; box-shadow: none; border-radius: 10px }
+.feature { display: flex; align-items: center; gap: 11px; background: none; color: var(--text); white-space: nowrap }
+.feature .category { margin: 0; font-size: 16px; font-weight: 600 }
+.feature:hover,.feature[aria-pressed=true] { color: var(--blue) }
+#original { margin: 0; font-size: 14px; white-space: nowrap }
+#original svg,nav a svg { width: 1em; height: 1em; vertical-align: -.12em }
+#summary { color: var(--text); margin-top: 6px }
+.choices input[type=checkbox] { accent-color: var(--action) }
+.badge { font-size: 14px; font-weight: 600; color: var(--text); padding: 0; background: none; box-shadow: none; gap: 8px }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #40c897 }
+#guide .glass { border: 1px solid var(--line); box-shadow: none; background: var(--paper); border-radius: 14px }
+li::before { background: var(--tap); color: var(--blue); border-radius: 9px }
+
+/* 体验版 */
+.launcher { --rail: clamp(236px,18vw,294px); --space: clamp(25px,4vw,88px) }
+.launcher header {
+  position: fixed;
+  width: var(--rail);
+  height: 100dvh;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  background: color-mix(in srgb,var(--paper) 64%,var(--base));
+  box-shadow: none;
+  padding: 0 15px;
+  border-right: 1px solid var(--line);
+}
+.launcher .brand { padding: 24px 10px 12px }
+.launcher nav { display: flex; align-items: stretch; flex-direction: column; overflow-y: auto; scrollbar-width: thin; flex: 1; gap: 4px }
+.group { margin: clamp(12px,3vh,34px) 14px 8px; font-size: 13px; font-weight: 600; color: var(--text) }
+.launcher .feature,.rail-end button {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  min-height: clamp(39px,5.3vh,53px);
+  border-radius: 9px;
+  gap: 13px;
+}
+.launcher .feature .category,.rail-end button { font-weight: 520; font-size: 15px }
+.launcher .feature svg,.rail-end svg { width: 20px; height: 20px }
+.launcher .feature:hover,.rail-end button:hover { background: var(--tap); color: var(--blue) }
+.launcher .feature[aria-pressed=true] { background: color-mix(in srgb,var(--blue) 14%,transparent); color: var(--blue) }
+.launcher .feature[aria-pressed=true] .category { font-weight: 700 }
+.rail-end { margin-top: auto; padding-top: 26px }
+.rail-end button { width: 100%; color: var(--text) }
+.rail-get { padding: 16px 6px 22px; text-align: center }
+.rail-get small { display: block; color: var(--text); margin-top: 9px }
+.launcher .tools { position: fixed; top: 18px; right: var(--space) }
+.launcher main { margin-left: var(--rail); padding: 0 var(--space) 25px }
+.launcher header { backdrop-filter: none }
+.topline { display: flex; height: 78px; gap: 24px; align-items: center; color: var(--text); font-size: 14px }
+.topline small { margin: 0 8px; opacity: .65 }
+.topline .badge { margin-left: auto; margin-right: 125px; border-right: 1px solid var(--line); padding-right: 24px; border-radius: 0 }
+.launcher .workspace { max-width: 1536px; margin: auto }
+.launcher .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: clamp(10px,3vh,40px) 0 26px }
+.launcher #viewer-title { font-size: clamp(29px,2.4vw,42px); font-weight: 720 }
+.launcher #original { border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; color: var(--text) }
+.launcher #original:hover { color: var(--blue); text-decoration: none; background: var(--tap) }
+.launcher .example,.launcher .picture { display: grid; overflow: hidden; border-radius: 16px; background: var(--paper); border: 1px solid var(--line) }
+.launcher .picture img { max-height: 66vh }
+.launcher #home-example { grid-template-columns: 1fr }
+.launcher .desktop {
+  height: clamp(355px,min(53svh,43vw),780px);
+  aspect-ratio: auto;
+  background-image: linear-gradient(#22143c42,transparent 60%,#1011269e),url(./assets/dawn.png);
+  image-rendering: pixelated;
+}
+.launcher .desktop.blue { background-image: linear-gradient(#181f5e66,#0c236dcc),url(./assets/dawn.png) }
+.launcher #clock { font: 530 clamp(60px,7vw,112px)/1 Figtree,sans-serif; letter-spacing: -.06em; top: 17%; text-shadow: 0 3px 20px #4f234952 }
+.launcher .greeting { left: 0; width: 100%; top: 5.5%; font-size: clamp(14px,1.2vw,20px); font-weight: 600 }
+.launcher #server,.launcher #version {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  text-align: left;
+  column-gap: 12px;
+  font-size: 16px;
+  width: auto;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #1513288c;
+  backdrop-filter: blur(12px);
+  border: 1px solid #ffffff30;
+  top: auto;
+  bottom: 7%;
+}
+.launcher .desktop small { font-size: 13px; color: #ffffffd6 }
+.launcher #server::before,.launcher #version::before {
+  content: ""; width: 38px; height: 38px; grid-row: span 2; align-self: center;
+  background: url(./assets/dawn.png) 23% 70% / auto 170%; border-radius: 7px;
+}
+.launcher #version::before { background: url(./assets/grass.svg) center / contain no-repeat }
+.launcher #server { left: 3% }
+.launcher #version { right: 3% }
+.launcher .blue #version { top: 7%; bottom: auto }
+.launcher .blue #server { left: auto; right: 3% }
+.watch { display: flex; align-items: center; gap: 10px; justify-content: center; left: 50%; bottom: 8%; transform: translateX(-50%); width: min(31%,330px); font-weight: 700; background: #ffcf9f; color: #392338; padding: 16px; border-radius: 10px }
+.blue .watch { background: #b9d9ff; color: #183668; left: 6%; transform: none }
+.watch:hover { filter: brightness(1.08) }
+.launcher #widgets,.launcher #presets { gap: 12px; flex-flow: row wrap; align-items: center; justify-content: start; padding: 22px 26px }
+.launcher #widgets b,.launcher #presets b { margin-right: 12px }
+.launcher #widgets label,.launcher #presets button:not(.primary) { background: var(--base); padding-inline: 16px; font-size: 15px; font-weight: 500 }
+.launcher #widgets label:has(:checked) { color: var(--blue); border-color: color-mix(in srgb,var(--blue) 26%,transparent); background: var(--tap) }
+.launcher .choices input[type=checkbox] { width: 15px; height: 15px }
+.launcher #widgets .primary,.launcher #presets .primary { margin-left: auto; background: none; color: var(--blue); padding-right: 0 }
+.launcher #share-status { width: 100% }
+.launcher .stage { height: clamp(430px,62vh,700px) }
+.launcher .room { aspect-ratio: auto; height: clamp(425px,60vh,660px) }
+.learn { margin-top: 6px; color: var(--text) }
+.learn summary { font-size: 14px; font-weight: 500; justify-content: start; padding: 14px 0 }
+.learn summary::after { font-size: 18px; color: var(--text) }
+.learn p { max-width: 65ch }
+dialog form { position: absolute; right: 14px; top: 14px; z-index: 1 }
+dialog form button { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #111a; color: white }
+#film .demo { width: 100%; border-radius: 0 }
+#help-panel { max-width: 850px; padding: 32px }
+.help-release,.disclaimer { color: var(--text); font-size: 14px; margin: 0 0 20px }
+.disclaimer { margin: 28px 0 0 }
+#help-panel #guide { width: 100% }
+
+/* 官网版 */
+.product { --header: 78px; --width: min(86%,1380px); background: var(--paper); overflow-x: clip }
+.product .wrap { width: var(--width) }
+.product header { height: var(--header); padding: 0 max(7%,(100vw - 1380px)/2); box-shadow: none; border-bottom: 1px solid var(--line); gap: 5vw }
+.product nav { gap: 22px }
+.product nav a { font-size: 15px; padding: 8px 5px; font-weight: 560; color: var(--text) }
+.product nav a:hover { background: none; color: var(--blue) }
+.product main > .opening { margin-top: 0 }
+.opening { display: grid; grid-template-columns: 39% 58%; gap: 3%; align-items: center; padding-block: clamp(90px,8vw,150px) clamp(100px,9vw,162px); position: relative; isolation: isolate }
+.opening::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0 calc((100% - 100vw)/2);
+  background: radial-gradient(ellipse 54% 70% at 82% 50%,#68dfbc40,transparent),linear-gradient(0deg,var(--base),transparent);
+}
+.kicker,.actions,.actions a,.meta,.product .get,.product #download,.tabs,.extras { display: flex; align-items: center }
+.kicker { gap: 12px; color: var(--text); font-weight: 650; font-size: clamp(15px,1.2vw,20px) }
+.cube { display: block; width: 30px; aspect-ratio: 96/108; background: url(./assets/grass.svg) center / contain no-repeat }
+.pitch h1 { font-size: clamp(44px,5vw,82px); font-weight: 800; line-height: 1.24; letter-spacing: -.026em; margin: 23px 0 }
+.pitch h1 span { color: var(--blue) }
+.pitch p { width: 90%; max-width: 24em; font-size: clamp(16px,1.28vw,21px); line-height: 1.85; color: var(--text); text-wrap: pretty }
+.actions { gap: clamp(14px,2vw,36px); margin: 34px 0 15px }
+.actions a { gap: 8px; font-weight: 650 }
+.actions .primary { padding: 15px 23px; font-size: clamp(16px,1.2vw,20px); gap: 12px }
+.actions a + a:hover { color: var(--blue) }
+.meta { gap: 14px; color: var(--text); font-size: 14px }
+.meta .badge { padding-right: 14px; border-radius: 0; border-right: 1px solid var(--line) }
+.showcase { position: relative; width: 104%; isolation: isolate }
+.showcase::before {
+  content: "";
+  position: absolute;
+  inset: -22% -4% -20% -11%;
+  z-index: -1;
+  background-image: linear-gradient(30deg,transparent 49%,var(--line) 49.5% 50%,transparent 50.5%),linear-gradient(-30deg,transparent 49%,var(--line) 49.5% 50%,transparent 50.5%);
+  background-size: 88px 51px;
+  mask-image: radial-gradient(ellipse at center,#000 35%,transparent 74%);
+}
+.product .demo:not(:fullscreen) { width: 100%; border: 5px solid #203531; border-radius: 18px; box-shadow: 0 42px 76px -33px #082d2c61,0 5px 10px #12323017 }
+.showcase .cube { position: absolute; filter: drop-shadow(0 14px 12px #07352730); pointer-events: none }
+.land { width: 12%; left: -5%; bottom: -8%; transform: rotate(-9deg) }
+.stone { width: 8.4%; right: 5%; top: -10%; background-image: url(./assets/crystal.svg); transform: rotate(12deg) }
+.product #features { margin-top: clamp(58px,5.2vw,92px) }
+.product #features > h2 { text-align: center; font-size: clamp(29px,2.7vw,45px) }
+.tabs { justify-content: space-between; margin: 38px auto 26px; gap: 8px; border-bottom: 1px solid var(--line) }
+.tabs .feature { flex: 1 0 auto; justify-content: center; padding: 15px 6px 20px; position: relative }
+.tabs .feature[aria-pressed=true]::after { content: ""; position: absolute; bottom: -1px; height: 3px; width: 100%; background: currentColor }
+.catalog #experience { display: grid; grid-template-columns: 32% 68%; background: var(--base); border-radius: 22px; overflow: hidden }
+.explain { display: flex; flex-direction: column; justify-content: center; padding: clamp(22px,2.4vw,44px); gap: 20px }
+.explain .panel-title { display: contents }
+.catalog #viewer-title { font-size: clamp(24px,2vw,34px) }
+.catalog #summary { font-weight: 650; color: var(--ink); margin-top: 14px; text-wrap: balance }
+.catalog #viewer-text { padding: 0; line-height: 1.85 }
+.catalog #original { order: 3 }
+.catalog .example { background: none; grid-template-columns: 1fr; align-content: center; padding: 24px 24px 24px 0; gap: 16px }
+.catalog .desktop,.catalog .room,.catalog .stage,.catalog .example video,.catalog .picture img { border-radius: 14px; min-height: 0 }
+.catalog .choices { padding: 0; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: start; gap: 10px }
+.catalog .choices b { font-size: 15px }
+.catalog .choices button,.catalog .choices label { font-size: 14px; padding: 7px 10px }
+.catalog .picture { align-self: center; padding: 24px 24px 24px 0 }
+.catalog #player-example .choices > div button { min-width: 58px }
+.extras { margin-top: 26px; gap: 3vw; justify-content: center }
+.extras b { font-size: 14px; font-weight: 550; color: var(--text); border-right: 1px solid var(--line); padding-right: 3vw }
+.extras .feature { padding: 10px 0 }
+.product #download { justify-content: space-between; padding: clamp(28px,4vw,62px); background: #123c35; color: white; border-radius: 22px; gap: 18px }
+.product #download p { margin-top: 10px; color: #bad7ce }
+.product #download .primary { background: #98f1d1; color: #123c35 }
+.product #release { color: white }
+.product .instructions,.product .faq { background: var(--base) }
+.product footer { background: var(--base) }
+
+@media (max-width: 1150px) {
+  .product { --width: 90% }
+  .product header { padding-inline: 5% }
+  .product nav { gap: 12px }
+  .actions .primary { padding: 13px 16px }
+  .catalog .choices b { width: 100% }
+  .catalog .choices { gap: 7px }
+  .launcher { --space: 26px }
+  .launcher #widgets,.launcher #presets { padding: 18px; gap: 9px }
+  .launcher #widgets b,.launcher #presets b { width: 100%; font-size: 15px }
+  .launcher #widgets label { padding-inline: 10px }
+}
+@media (max-width: 960px) {
+  .launcher { --rail: 214px; --space: 20px }
+  .launcher header { padding-inline: 9px }
+  .launcher .brand { font-size: 20px }
+  .launcher .feature { gap: 9px; padding-inline: 10px }
+  .launcher #server,.launcher #version { padding: 8px 12px; font-size: 14px }
+  .launcher #server::before,.launcher #version::before { display: none }
+  .launcher #server,.launcher #version { grid-template-columns: 1fr }
+  .watch { font-size: 14px; padding: 12px 5px; width: 34% }
+  .launcher .example { grid-template-columns: 1fr }
+  .launcher .choices { flex-flow: row wrap; align-items: center; justify-content: start }
+  .launcher .choices > b { width: 100% }
+  .launcher #widgets .primary { font-size: 14px }
+  .launcher .choices button { min-width: 64px }
+  .launcher .topline span { display: none }
+  .launcher .topline .badge { margin-left: 0; border: 0 }
+  .product nav { gap: 6px }
+  .product header { gap: 16px }
+  .product .brand { font-size: 20px }
+  .opening { padding-block: 72px 90px; grid-template-columns: 42% 54%; gap: 4% }
+  .pitch h1 { font-size: 4.9vw }
+  .pitch p { width: 100%; font-size: 15px }
+  .actions { font-size: 14px; gap: 10px }
+  .actions .primary { font-size: 14px; padding: 12px; gap: 7px }
+  .actions a { gap: 2px }
+  .tabs .feature { gap: 7px }
+  .tabs .category { font-size: 14px }
+  .catalog #experience { grid-template-columns: 1fr }
+  .explain { display: grid; grid-template-columns: 1fr auto; padding: 22px; gap: 10px }
+  .explain #viewer-text { grid-column: span 2; font-size: 15px }
+  .catalog #original { grid-area: 1/2; align-self: start }
+  .catalog .example,.catalog .picture { padding: 0 22px 22px }
+  .catalog .example { grid-template-columns: minmax(0,1fr) 192px }
+  .catalog .choices { flex-direction: column; align-items: stretch; justify-content: center; flex-wrap: nowrap }
+  .catalog .choices label { width: 100% }
+  .catalog .choices button { flex: none }
+  .catalog #player-example .choices button { min-width: 0; flex: auto }
+}
+@media (max-width: 720px) {
+  .product { --header: 64px }
+  .product header { gap: 0 }
+  .product nav { padding: 10px 18px }
+  .product nav a { padding: 12px 6px }
+  .brand img { width: 31px; height: 31px }
+  .product .brand,.launcher .brand { font-size: 19px; gap: 7px }
+  .opening { grid-template-columns: 1fr; text-align: center; padding: 48px 0 68px; gap: 58px }
+  .kicker,.meta,.actions { justify-content: center }
+  .kicker { font-size: 14px; gap: 8px }
+  .kicker .cube { width: 23px }
+  .pitch h1 { font-size: clamp(38px,10.8vw,63px); margin: 17px 0 }
+  .pitch p { margin-inline: auto; font-size: 15px; max-width: 22em }
+  .actions { margin: 23px auto 13px; gap: 20px }
+  .actions .primary { padding: 13px 17px; font-size: 15px }
+  .meta,.meta .badge { font-size: 12px }
+  .showcase { width: 96%; margin: auto }
+  .product .demo:not(:fullscreen) { border-width: 3px; border-radius: 11px }
+  .tabs { margin: 20px auto 14px; flex-wrap: wrap; gap: 4px; border: 0 }
+  .tabs .feature { border-radius: 6px; padding: 10px 5px; background: var(--base); gap: 5px }
+  .tabs .feature[aria-pressed=true] { background: var(--tap); box-shadow: inset 0 0 0 1px var(--blue) }
+  .tabs .feature[aria-pressed=true]::after { display: none }
+  .tabs .category,.extras .category { font-size: 13px }
+  .tabs svg,.extras svg { width: 16px; height: 16px }
+  .explain { display: flex; padding: 18px; gap: 8px }
+  .catalog #summary { font-size: 14px; margin-top: 6px }
+  .catalog #viewer-text { font-size: 14px }
+  .catalog .example,.catalog .picture { padding: 0 12px 16px; grid-template-columns: 1fr }
+  .catalog .choices { flex-direction: row; flex-wrap: wrap; align-items: center }
+  .catalog .choices button,.catalog .choices label { width: auto; font-size: 13px; gap: 5px }
+  .catalog .choices > div { width: 100% }
+  .catalog #widgets .primary,.catalog #presets .primary { width: 100% }
+  .extras { flex-wrap: wrap; gap: 4px 14px }
+  .extras .feature { gap: 5px }
+  .extras b { width: 100%; text-align: center; border: 0 }
+  .product #download { flex-direction: column; text-align: center }
+  .product .get { align-items: center }
+  .launcher { --space: 4%; --rail: 0px }
+  .launcher header { position: sticky; width: 100%; flex-direction: row; align-items: center; height: 62px; padding: 0 var(--space); background: var(--paper); border: 0 }
+  .launcher .brand { padding: 0 }
+  .launcher .tools { position: static }
+  .launcher .rail-get { display: none }
+  .launcher nav { display: none; max-height: calc(100dvh - 84px); width: 235px; right: var(--space); padding: 12px }
+  .launcher nav.open { display: flex }
+  .launcher .feature,.rail-end button { min-height: 42px }
+  .rail-end { padding-top: 10px }
+  .group { margin: 6px 10px }
+  .launcher .topline { height: auto; padding: 18px 0; justify-content: space-between; font-size: 13px }
+  .launcher .topline span { display: inline }
+  .launcher .topline .badge { margin: 0; padding: 0; font-size: 12px }
+  .launcher .panel-title { display: grid; grid-template-columns: minmax(0,1fr) auto; margin: 8px 0 18px; gap: 10px }
+  .launcher .panel-title > div { display: contents }
+  .launcher #viewer-title { font-size: clamp(21px,5.8vw,29px) }
+  .launcher #summary { grid-area: 2/1/3/-1; margin: 0; font-size: 14px }
+  .launcher #original { font-size: 12px; padding: 6px }
+  .launcher .desktop { height: clamp(330px,46svh,460px) }
+  .launcher #clock { font-size: 15vw; top: 16% }
+  .launcher #server,.launcher #version { bottom: 25%; font-size: 14px; line-height: 1.5 }
+  .launcher #version,.launcher .blue #server { right: 5% }
+  .launcher #server { left: 5% }
+  .launcher .blue #clock { top: 29% }
+  .launcher .blue #version { top: 15% }
+  .launcher .blue #server { left: auto; bottom: 30% }
+  .watch,.blue .watch { bottom: 6%; left: 5%; width: 90%; transform: none }
+  .launcher #widgets,.launcher #presets,.launcher .choices { padding: 15px 12px; gap: 8px }
+  .launcher #widgets label,.launcher #presets button:not(.primary) { padding: 6px; gap: 5px; font-size: 13px; flex: auto; justify-content: center }
+  .launcher #widgets .primary,.launcher #presets .primary { background: var(--tap); padding: 8px }
+  .launcher .stage { height: 38svh; min-height: 260px }
+  .launcher .room { height: 280px }
+  body #player-example .choices > div button { min-width: 0; padding-inline: 4px }
+  #help-panel { padding: 22px 14px }
+  .help-release { padding-top: 42px }
+}
+@media (max-width: 360px) {
+  body #player-example .choices > div,body #player-example .choices b { width: 100% }
+}
+
+
+/* 首页内嵌的启动器 */
+.workbench {
+  display: grid;
+  grid-template-columns: clamp(210px,17vw,255px) minmax(0,1fr);
+  margin-top: clamp(26px,3vw,48px);
+  color: var(--ink);
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 22px 55px -26px #102d3c66;
+  overflow: hidden;
+}
+.feature-rail {
+  background: color-mix(in srgb,var(--paper) 64%,var(--base));
+  border-right: 1px solid var(--line);
+  padding: 24px 12px;
+}
+.feature-rail .brand { font-size: 20px; padding: 0 10px }
+.feature-rail .feature { width: 100%; gap: 10px; padding: 0 11px; min-height: clamp(41px,3.3vw,50px); margin-top: 3px }
+.feature-rail .group { margin: 24px 11px 10px }
+.feature-picker { display: none }
+.workbench #experience { padding: clamp(20px,2.25vw,36px) }
+.workbench .panel-title { margin: 0 0 22px }
+.workbench #viewer-title { font-size: clamp(25px,2vw,32px) }
+.workbench #summary { font-size: 15px }
+.workbench .desktop { height: clamp(340px,min(45vh,32vw),515px) }
+.workbench .stage,.workbench .room { height: clamp(395px,50vh,540px) }
+.workbench .example:not(#home-example) { grid-template-columns: minmax(0,1fr) 245px }
+.workbench .picture img { max-height: min(56vh,560px) }
+.workbench #widgets,.workbench #presets { padding: 16px 18px; gap: 10px }
+.workbench #widgets label { padding-inline: 12px }
+.workbench #viewer-text { padding: 0; font-size: 15px }
+.workbench .learn summary { padding: 12px 0 0 }
+.workbench .learn[open] summary { padding-bottom: 12px }
+.showcase:not(:has(.demo)) { aspect-ratio: 8/5 }
+.product #film .demo { border: none; border-radius: 0 }
+@media (max-width: 1200px) {
+  .workbench #widgets b { display: none }
+  .workbench #server::before,.workbench #version::before { display: none }
+  .workbench #server,.workbench #version { grid-template-columns: 1fr; padding: 10px 14px }
+  .workbench .watch { width: 33%; padding-inline: 6px }
+}
+@media (max-width: 1050px) {
+  .workbench .example:not(#home-example) { grid-template-columns: 1fr }
+  .workbench .choices { flex-flow: row wrap; align-items: center; justify-content: start; padding: 15px; gap: 8px }
+  .workbench #widgets label { padding-inline: 8px; font-size: 14px }
+  .workbench #widgets .primary { font-size: 14px; padding-inline: 4px }
+  .workbench #viewer-title { font-size: 23px }
+  .workbench #original { padding: 6px; font-size: 13px }
+  .workbench #summary { font-size: 14px }
+}
+@media (max-width: 850px) {
+  .workbench { display: block; border-radius: 16px }
+  .feature-rail { display: none }
+  .feature-picker { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); color: var(--text); font-size: 14px }
+  .feature-picker select { background: var(--paper); border: 1px solid var(--line); color: var(--blue); border-radius: 8px; min-height: 40px; padding: 6px 10px; font: inherit; font-weight: 650 }
+}
+@media (max-width: 720px) {
+  .workbench #experience { padding: 14px }
+  .workbench .panel-title { margin-bottom: 14px }
+  .workbench #viewer-title { font-size: clamp(19px,5.2vw,24px) }
+  .workbench #original { padding: 0; font-size: 12px; border: none }
+  .workbench .desktop { height: clamp(300px,40svh,400px) }
+  .workbench .stage { height: clamp(255px,38svh,340px) }
+  .workbench .room { height: 250px }
+  .workbench .watch { width: 90% }
+  .workbench #widgets,.workbench #presets { padding: 12px 8px; gap: 6px }
+  .workbench #widgets label { font-size: 13px; padding: 6px }
+  .workbench #widgets .primary { width: 100% }
+  .workbench .example { border-radius: 10px }
+}
