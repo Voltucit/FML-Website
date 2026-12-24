@@ -1,45 +1,125 @@
 const $ = selector => document.querySelector(selector)
-const project = 'Voltucit/FocusMinecraft-Launcher'
-const releases = 'https://github.com/' + project + '/releases/'
 
-// 热修订的标签和附件名并不相同。只使用主仓库返回的正式版附件。
-async function connectRelease() {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 6500)
-  try {
-    const response = await fetch('https://api.github.com/repos/' + project + '/releases/latest', {
-      signal: controller.signal,
-      credentials: 'omit'
-    })
-    if (!response.ok) return
-    const release = await response.json()
+// 下载与演示区独立初始化，页面长时间打开也能跟上最新正式版。
+function watchRelease() {
+  const project = 'Voltucit/FocusMinecraft-Launcher'
+  const releases = 'https://github.com/' + project + '/releases/'
+  const latest = releases + 'latest'
+  const downloads = document.querySelectorAll('[data-download]')
+  const logs = document.querySelectorAll('.badge, #release, [data-log]')
+  const interval = 5 * 60 * 1000
+  let inFlight = null
+  let lastCheck = 0
+  let retryAt = 0
+  let timer
+  let downloading = false
+
+  // 只接受该标签下已上传的 Windows x64 包。热修订标签中的 + 在文件名里是 -。
+  function parseRelease(release) {
     const tag = release.tag_name
-    if (release.draft || release.prerelease || !tag || !release.html_url?.startsWith(releases + 'tag/')) return
-    if (decodeURIComponent(release.html_url.slice((releases + 'tag/').length)) !== tag) return
+    if (!tag || release.draft || release.prerelease ||
+        !release.html_url?.startsWith(releases + 'tag/') ||
+        decodeURIComponent(release.html_url) !== releases + 'tag/' + tag) return null
+
+    const file = 'FMLauncher-' + tag.replace(/^v/, '').replaceAll('+', '-') + '-win-x64.zip'
     const zip = release.assets?.find(asset =>
-      /^FMLauncher-[\w.+-]+-win-x64\.zip$/i.test(asset.name) &&
+      asset.name === file && asset.state === 'uploaded' &&
       asset.browser_download_url?.startsWith(releases + 'download/') &&
-      decodeURIComponent(asset.browser_download_url) === releases + 'download/' + tag + '/' + asset.name
+      decodeURIComponent(asset.browser_download_url) === releases + 'download/' + tag + '/' + file
     )
-    for (const link of document.querySelectorAll('[data-download]')) link.href = zip?.browser_download_url || release.html_url
-    for (const link of document.querySelectorAll('.badge, #release, [data-log]')) {
-      link.href = release.html_url
-      link.title = '查看 ' + tag + ' 更新日志'
+    const first = release.body?.trim().split('\n')[0].replace(/\*\*/g, '').trim()
+    const summary = first && !first.startsWith('#') ? first.split('。')[0].slice(0, 80) : '正式版已发布'
+    return {
+      tag, zip, page: release.html_url,
+      note: [release.published_at?.slice(0, 10), summary].filter(Boolean).join(' · ')
     }
-    $('.badge').textContent = tag + ' 正式版'
-    const size = zip?.size ? ' · ' + (zip.size / 1048576).toFixed(1) + ' MB' : ''
-    $('#release').firstChild.textContent = tag + size + ' '
-    if ($('#release-note')) {
-      const first = release.body?.trim().split('\n')[0].replace(/\*\*/g, '').trim()
-      const date = release.published_at?.slice(0, 10)
-      $('#release-note').textContent = [date, first && !first.startsWith('#') ? first.split('。')[0].slice(0, 80) : '正式版已发布'].filter(Boolean).join(' · ')
-    }
-  } catch {
-    // 保留 HTML 中的发布页，接口超时也可以下载。
-  } finally {
-    clearTimeout(timeout)
   }
+
+  function render(release) {
+    // 失败时撤下之前的直链，防止在新版本发布后继续下载旧包。
+    const url = release?.zip?.browser_download_url || latest
+    for (const link of downloads) link.href = url
+    for (const link of logs) {
+      link.href = release?.page || latest
+      link.title = release ? '查看 ' + release.tag + ' 更新日志' : '查看最新正式版'
+    }
+    $('.badge').textContent = release ? release.tag + ' 正式版' : '正式版'
+    const size = release?.zip?.size
+    $('#release').firstChild.textContent = (release?.tag || 'GitHub Releases') +
+      (size ? ' · ' + (size / 1048576).toFixed(1) + ' MB' : '') + ' '
+    if ($('#release-note')) $('#release-note').textContent = release?.note || ''
+    return url
+  }
+
+  async function fetchLatest() {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 6500)
+    try {
+      const response = await fetch('https://api.github.com/repos/' + project + '/releases/latest', {
+        signal: controller.signal, credentials: 'omit', cache: 'no-store'
+      })
+      if (response.status === 403 || response.status === 429) {
+        const delay = Number(response.headers.get('Retry-After')) * 1000
+        const reset = Number(response.headers.get('X-RateLimit-Reset')) * 1000
+        retryAt = Math.max(Date.now() + (delay || 60000), reset || 0)
+      }
+      if (!response.ok) return null
+      return parseRelease(await response.json())
+    } catch {
+      return null
+    } finally {
+      clearTimeout(timeout)
+    }
+  }
+
+  // 定时器、重新激活和点击共用同一请求。限流期间直接使用 GitHub 最新发布页。
+  function refresh() {
+    if (inFlight) return inFlight
+    if (Date.now() < retryAt) return Promise.resolve(latest)
+    clearTimeout(timer)
+    inFlight = fetchLatest().then(render).finally(() => {
+      inFlight = null
+      lastCheck = Date.now()
+      timer = setTimeout(resume, Math.max(interval, retryAt - lastCheck))
+    })
+    return inFlight
+  }
+
+  function resume() {
+    if (!document.hidden && Date.now() - lastCheck >= 60000) refresh()
+  }
+  document.addEventListener('visibilitychange', resume)
+  window.addEventListener('focus', resume)
+  window.addEventListener('pageshow', event => { if (event.persisted) resume() })
+  window.addEventListener('online', refresh)
+
+  for (const link of downloads) {
+    link.addEventListener('click', async event => {
+      // 保留浏览器在新标签页打开、复制链接等原生行为。
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+          event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      if (downloading) return
+      downloading = true
+      link.setAttribute('aria-busy', 'true')
+      // 按钮前可能有图标，仅在请求较慢时临时改动文字。
+      const label = link.lastChild
+      const original = label.textContent
+      const hint = setTimeout(() => { label.textContent = '正在检查版本…' }, 300)
+      try {
+        location.assign(await refresh())
+      } finally {
+        clearTimeout(hint)
+        label.textContent = original
+        link.removeAttribute('aria-busy')
+        downloading = false
+      }
+    })
+  }
+  refresh()
 }
+
+watchRelease()
 
 function setButton(button, icon, label) {
   button.querySelector('use').setAttribute('href', '#' + icon)
@@ -352,4 +432,3 @@ function openSharedHome() {
 showHome(false)
 openSharedHome()
 window.addEventListener('hashchange', openSharedHome)
-connectRelease()
