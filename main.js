@@ -13,23 +13,26 @@ async function connectRelease() {
     })
     if (!response.ok) return
     const release = await response.json()
-    if (release.draft || release.prerelease) return
-    const zip = release.assets.find(asset =>
-      /^FMLauncher-[\w.+-]+-win-x64\.zip$/.test(asset.name) &&
-      asset.browser_download_url.startsWith(releases + 'download/')
+    const tag = release.tag_name
+    if (release.draft || release.prerelease || !tag || !release.html_url?.startsWith(releases + 'tag/')) return
+    if (decodeURIComponent(release.html_url.slice((releases + 'tag/').length)) !== tag) return
+    const zip = release.assets?.find(asset =>
+      /^FMLauncher-[\w.+-]+-win-x64\.zip$/i.test(asset.name) &&
+      asset.browser_download_url?.startsWith(releases + 'download/') &&
+      decodeURIComponent(asset.browser_download_url) === releases + 'download/' + tag + '/' + asset.name
     )
-    if (!zip) return
-    for (const link of document.querySelectorAll('[data-download]')) {
-      link.href = zip.browser_download_url
+    for (const link of document.querySelectorAll('[data-download]')) link.href = zip?.browser_download_url || release.html_url
+    for (const link of document.querySelectorAll('.badge, #release, [data-log]')) {
+      link.href = release.html_url
+      link.title = '查看 ' + tag + ' 更新日志'
     }
-    const info = $('#release')
-    info.firstChild.textContent = release.tag_name + ' / ' + (zip.size / 1048576).toFixed(1) + ' MB '
-    const badge = $('.badge')
-    const version = /^v?(\d+\.\d+\.\d+)/.exec(release.tag_name)
-    if (version) badge.textContent = version[1] + ' 正式版'
-    badge.title = '查看 ' + release.tag_name + ' 发布说明'
-    if (release.html_url?.startsWith(releases + 'tag/')) {
-      info.href = badge.href = release.html_url
+    $('.badge').textContent = tag + ' 正式版'
+    const size = zip?.size ? ' · ' + (zip.size / 1048576).toFixed(1) + ' MB' : ''
+    $('#release').firstChild.textContent = tag + size + ' '
+    if ($('#release-note')) {
+      const first = release.body?.trim().split('\n')[0].replace(/\*\*/g, '').trim()
+      const date = release.published_at?.slice(0, 10)
+      $('#release-note').textContent = [date, first && !first.startsWith('#') ? first.split('。')[0].slice(0, 80) : '正式版已发布'].filter(Boolean).join(' · ')
     }
   } catch {
     // 保留 HTML 中的发布页，接口超时也可以下载。
@@ -54,7 +57,9 @@ function updateTheme() {
 $('#theme').addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
   updateTheme()
-  try { localStorage.setItem('fml-theme', root.dataset.theme) } catch {}
+  const themeKey = document.body.classList.contains('launcher') ? 'fml-studio-theme' :
+    $('.catalog') ? 'fml-product-theme' : 'fml-theme'
+  try { localStorage.setItem(themeKey, root.dataset.theme) } catch {}
 })
 updateTheme()
 
@@ -88,7 +93,8 @@ const video = $('video')
 const player = $('.demo')
 const playback = $('#playback')
 const fullscreen = $('#fullscreen')
-const viewer = $('dialog')
+const workspace = $('.workspace')
+const viewer = workspace || $('dialog')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let requested = !(reduced.matches || navigator.connection?.saveData)
 let visible = false
@@ -136,8 +142,141 @@ document.addEventListener('fullscreenchange', () => {
   setButton(fullscreen, 'expand', document.fullscreenElement ? '退出全屏' : '全屏观看')
 })
 
-// 卡片本身也保留图片链接，在不支持 dialog 的浏览器中直接打开截图。
-const cards = [...document.querySelectorAll('.card')]
+// 独立布局样稿使用实机片段，首页中的本机壁纸则完整循环播放。
+const wallpaper = $('#wallpaper-example video')
+const wallStart = wallpaper.loop ? 0 : 12.2
+const wallEnd = wallpaper.loop ? Infinity : 14.75
+function playWallpaper() {
+  if (wallpaper.hidden) return
+  if (wallpaper.currentTime < wallStart || wallpaper.currentTime >= wallEnd) wallpaper.currentTime = wallStart
+  wallpaper.play().catch(() => {})
+}
+wallpaper.addEventListener('timeupdate', () => {
+  if (wallpaper.currentTime >= wallEnd) wallpaper.currentTime = wallStart
+})
+function updateMotion() {
+  $('#motion use').setAttribute('href', wallpaper.paused ? '#play' : '#pause')
+  $('#motion span').textContent = wallpaper.paused ? '播放动态壁纸' : '切换静态模式'
+}
+wallpaper.addEventListener('play', updateMotion)
+wallpaper.addEventListener('pause', updateMotion)
+$('#motion').onclick = () => wallpaper.paused ? playWallpaper() : wallpaper.pause()
+
+const roomSteps = [
+  ['创建房间', '小舟准备开一个 4 人房间。'],
+  ['分享邀请', '房间已创建，复制邀请信息给阿橙。'],
+  ['模拟好友加入', '阿橙收到「湖畔小镇」的邀请，在「加入房间」中粘贴邀请信息。'],
+  ['重新演示', '阿橙已加入。现在可以和好友在游戏中连入同一个世界。']
+]
+let step = 0
+function showRoom(index) {
+  step = index
+  $('#members').textContent = step === 0 ? '人数上限 4 人' : step === 3 ? '2 / 4 人' : '1 / 4 人'
+  $('#invite').hidden = step !== 1 && step !== 2
+  $('#friend').hidden = step !== 3
+  $('#room-action').textContent = roomSteps[step][0]
+  $('#room-status').textContent = roomSteps[step][1]
+}
+if ($('#room-action')) $('#room-action').onclick = () => showRoom((step + 1) % roomSteps.length)
+
+function choose(group, index) {
+  group.querySelectorAll('[aria-pressed]').forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(i === index))
+  })
+}
+
+// 预览只分享皮肤和三个组件的选择，不包含账号或本机路径。
+const widgets = [...document.querySelectorAll('#widgets input')]
+const skinCard = $('.skins')
+const localPreview = location.protocol === 'file:'
+function showHome(blue) {
+  $('.desktop').classList.toggle('blue', blue)
+  choose($('#presets'), Number(blue))
+  for (const widget of widgets) $('#' + widget.value).hidden = !widget.checked
+  $('#share-status').textContent = localPreview ? '本地预览地址仅适用于同一份网页。' : '链接仅分享网页预览。'
+  $('#share-link').hidden = true
+}
+$('#widgets').onchange = () => showHome($('.desktop').classList.contains('blue'))
+$('#presets button:first-of-type').onclick = () => showHome(false)
+$('#presets button:nth-of-type(2)').onclick = () => showHome(true)
+$('#to-skin').onclick = () => {
+  if ($('#skin-example')) $('#presets').hidden = !$('#presets').hidden
+  else selectCard(cards.indexOf(skinCard))
+  $('#presets button').focus()
+}
+$('#share').onclick = async () => {
+  const skin = Number($('.desktop').classList.contains('blue'))
+  const choices = widgets.map(widget => Number(widget.checked)).join('')
+  const link = (localPreview ? location.pathname.split('/').pop() : location.origin + location.pathname) + '#skin=' + skin + choices
+  try {
+    await navigator.clipboard.writeText(link)
+    $('#share-status').textContent = localPreview ? '已复制相对地址，需在同一网页目录打开。' : '预览链接已复制，可以分享给朋友了。'
+  } catch {
+    $('#share-status').textContent = '请手动复制预览地址。'
+    const input = $('#share-link')
+    input.hidden = false
+    input.value = link
+    input.select()
+  }
+}
+
+// 每个部件由六个面组成，手脚绕肩部和髋部摆动。
+for (const avatar of document.querySelectorAll('.avatar')) {
+  for (const part of ['head', 'body', 'arm left', 'arm right', 'leg left', 'leg right', 'cape']) {
+    const block = document.createElement('span')
+    block.className = part
+    block.innerHTML = '<i></i>'.repeat(6)
+    avatar.append(block)
+  }
+}
+const turn = $('#turn')
+const model = $('#turn .avatar')
+let angle = -30
+function rotate(value) {
+  angle = Math.round(value)
+  model.style.setProperty('--angle', angle + 'deg')
+  turn.setAttribute('aria-valuenow', (angle % 360 + 360) % 360)
+}
+let startX
+turn.onpointerdown = event => {
+  turn.setPointerCapture(event.pointerId)
+  startX = event.clientX - angle
+}
+turn.onpointermove = event => {
+  if (turn.hasPointerCapture(event.pointerId)) rotate(event.clientX - startX)
+}
+turn.onkeydown = event => {
+  if (event.key === 'Home') rotate(-30)
+  else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') rotate(angle - 15)
+  else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') rotate(angle + 15)
+  else return
+  event.preventDefault()
+  event.stopPropagation()
+}
+$('#reset-view').onclick = () => rotate(-30)
+document.querySelectorAll('#outfits button').forEach((button, index) => {
+  button.onclick = () => {
+    choose($('#outfits'), index)
+    model.classList.toggle('maple', index === 1)
+    rotate(-30)
+  }
+})
+document.querySelectorAll('#capes button').forEach((button, index) => {
+  button.onclick = () => {
+    choose($('#capes'), index)
+    $('#turn .cape').hidden = index === 0
+    model.classList.toggle('flame', index === 2)
+    model.classList.toggle('amethyst', index === 3)
+    rotate(150)
+  }
+})
+$('#walk').onclick = () => {
+  const walking = model.classList.toggle('walking')
+  $('#walk').setAttribute('aria-pressed', walking)
+  $('#walk').textContent = walking ? '停止行走' : '行走预览'
+}
+
+const cards = [...document.querySelectorAll('.card, .feature')]
 let active = 0
 function selectCard(index) {
   active = (index + cards.length) % cards.length
@@ -145,31 +284,72 @@ function selectCard(index) {
   const title = card.querySelector('.category').textContent
   $('#viewer-title').textContent = title
   $('#viewer-text').textContent = card.querySelector('.description').textContent
-  $('.picture').href = $('.picture img').src = card.href
-  $('.picture img').alt = 'FMLauncher ' + title + '实机截图'
+  const example = card.dataset.example
+  if (workspace) {
+    for (const item of cards) item.setAttribute('aria-pressed', item === card)
+    $('#summary').textContent = card.dataset.summary
+    const picker = $('#pick-feature')
+    if (picker) picker.selectedIndex = active
+  }
+  for (const panel of document.querySelectorAll('.example')) panel.hidden = panel.id !== example + '-example'
+  $('.picture').hidden = !!example
+  $('#original').hidden = !example || !card.href
+  if (!example) {
+    $('.picture').href = $('.picture img').src = card.href
+    $('.picture img').alt = 'FMLauncher ' + title + '实机截图'
+  } else if (card.href) $('#original').href = card.href
+  $('#widgets').hidden = card === skinCard
+  $('#presets').hidden = card !== skinCard || example === 'skin'
+  if (example === 'room' && $('#room-action')) showRoom(0)
+  if (example === 'wallpaper' && !reduced.matches && !navigator.connection?.saveData) playWallpaper()
+  else wallpaper.pause()
+  if (!workspace) viewer.scrollTop = 0
 }
 cards.forEach((card, index) => {
   card.addEventListener('click', event => {
-    if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    if ((!workspace && !viewer.showModal) || (card.href && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey))) return
     event.preventDefault()
     selectCard(index)
+    if (workspace) return
     viewer.showModal()
     syncPlayback()
   })
 })
-$('#previous').addEventListener('click', () => selectCard(active - 1))
-$('#next-slide').addEventListener('click', () => selectCard(active + 1))
-$('#close-viewer').addEventListener('click', () => viewer.close())
-viewer.addEventListener('close', syncPlayback)
-viewer.addEventListener('keydown', event => {
-  if (event.key === 'ArrowLeft') selectCard(active - 1)
-  if (event.key === 'ArrowRight') selectCard(active + 1)
-})
-viewer.addEventListener('click', event => {
-  if (event.target !== viewer) return
-  const rect = viewer.getBoundingClientRect()
-  if (event.clientX < rect.left || event.clientX > rect.right ||
-      event.clientY < rect.top || event.clientY > rect.bottom) viewer.close()
-})
+if (workspace) {
+  selectCard(0)
+} else {
+  $('#previous').addEventListener('click', () => selectCard(active - 1))
+  $('#next-slide').addEventListener('click', () => selectCard(active + 1))
+  $('#close-viewer').addEventListener('click', () => viewer.close())
+  viewer.addEventListener('close', () => {
+    wallpaper.pause()
+    syncPlayback()
+  })
+  viewer.addEventListener('keydown', event => {
+    if (event.target === $('#share-link')) return
+    if (event.key === 'ArrowLeft') selectCard(active - 1)
+    if (event.key === 'ArrowRight') selectCard(active + 1)
+  })
+  viewer.addEventListener('click', event => {
+    if (event.target !== viewer) return
+    const rect = viewer.getBoundingClientRect()
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) viewer.close()
+  })
+}
 
+function openSharedHome() {
+  const match = /^#skin=([01])([01]{3})$/.exec(location.hash)
+  if (!match) return
+  widgets.forEach((widget, i) => { widget.checked = match[2][i] === '1' })
+  showHome(match[1] === '1')
+  if ($('#skin-example')) {
+    cards[0].click()
+    $('#presets').hidden = false
+  } else skinCard.click()
+  workspace?.scrollIntoView()
+}
+showHome(false)
+openSharedHome()
+window.addEventListener('hashchange', openSharedHome)
 connectRelease()

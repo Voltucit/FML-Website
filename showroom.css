@@ -1,0 +1,280 @@
+.workbench .desktop,.workbench .desktop.blue {
+  background-image: linear-gradient(#0b243738,#0b213175),url(./assets/live/forest.jpg);
+  image-rendering: auto;
+}
+.workbench .desktop.blue { background-image: linear-gradient(#10284e54,#101b425e),url(./assets/live/stars.jpg) }
+.workbench #server::before { background: url(./assets/live/rain.jpg) center / cover }
+.workbench #version::before { background-image: url(./assets/live/icon.png) }
+.workbench .desktop .watch { background: #98f1d1; color: #123c35 }
+.workbench .blue .watch { background: #bedcff; color: #183668 }
+.workbench #presets button:first-of-type i { background: #159771 }
+.layout-guide { display: flex; gap: 5px; padding: 14px 60px 14px 14px }
+.layout-guide button { padding: 7px 12px; border-radius: 8px; font-weight: 600 }
+.layout-guide button[aria-pressed=true],.layout-guide button:hover { background: var(--tap); color: var(--blue) }
+#layout-shot { display: block; width: 100%; max-height: 78svh; object-fit: contain }
+@media (max-width: 550px) {
+  .layout-guide { display: grid; grid-template-columns: 1fr 1fr; padding: 8px 62px 8px 8px; font-size: 14px }
+  .layout-guide button { padding: 6px 0 }
+}
+.workbench #player-example,.workbench #wallpaper-example {
+  grid-template-columns: minmax(0,1fr) clamp(238px,19vw,290px);
+  container-type: inline-size;
+}
+.workbench .appearance { position: relative }
+.face-strip { display: flex; margin-left: auto }
+.face-strip i,.wardrobe #outfits button i {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  background: var(--skin) 71.42857% 14.28571% / 800%,var(--skin) 14.28571% 14.28571% / 800%;
+}
+.face-strip i { width: 24px; margin-left: -4px; border-radius: 5px; border: 2px solid var(--paper) }
+.workbench .stage {
+  position: relative;
+  isolation: isolate;
+  height: clamp(420px,53vh,570px);
+  color: #fff;
+  background: linear-gradient(#0b193d58 0%,#26375d33 46%,#1516319e 83%,#141833),url(./assets/live/stars.jpg) center / cover;
+}
+.workbench .stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center,#fff0cb66,transparent 63%); z-index: -1 }
+.skin-title { position: absolute; inset: 4% 0 auto; text-shadow: 0 2px 10px #21163080; font-size: clamp(19px,2.1vw,26px) }
+.workbench #turn { width: 44%; height: 78%; top: 13%; margin-inline: auto }
+.workbench .stage > span { position: absolute; inset: auto 0 3%; font-size: 13px; color: #f6f4ff }
+.workbench #turn::before,.mini::before {
+  content: "";
+  position: absolute;
+  inset: auto auto 5%;
+  width: 84%;
+  height: 10%;
+  background: radial-gradient(ellipse,#161224bf,transparent 68%);
+  border-radius: 50%;
+  box-shadow: 0 2px 0 #ffe5acb0,0 6px 18px #ffc77545;
+}
+#skin-prev,#skin-next { position: absolute; display: grid; place-items: center; width: 27%; top: 26%; height: 55%; color: white }
+#skin-prev { left: 1% }
+#skin-next { right: 1% }
+.mini { position: relative; width: 88%; height: 100%; display: grid; place-items: center; container-type: size; transition: transform .22s }
+.mini::before { box-shadow: none }
+.mini .avatar { --angle: 27deg; font-size: min(2.62cqh,5cqw) }
+#skin-next .avatar { --angle: -27deg }
+.stage button:hover .mini { transform: translateY(-5%) }
+.stage button svg { position: absolute; top: 100%; width: 25px; height: 25px }
+#quick-look { left: 4%; top: 10%; width: 128px; height: 53%; display: grid; justify-items: center; grid-template-rows: 1fr auto; align-items: center }
+#quick-look:hover .mini { transform: translateY(-4%) }
+#quick-look .mini { min-height: 0; filter: drop-shadow(0 6px 6px #32204073) }
+#quick-look > span:last-child { display: flex; align-items: center; gap: 4px; background: #181530b8; padding: 6px 10px; font-size: 13px; font-weight: 600; border-radius: 9px; backdrop-filter: blur(9px) }
+.desktop.blue #quick-look { left: 48% }
+#home-example:has(#widgets[hidden]) #quick-look { display: none }
+.workbench .avatar > span:not(.cape) { background: none }
+.workbench .avatar > span:not(.cape) i {
+  background-image: var(--skin),var(--skin);
+  background-size: 64em 64em;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.workbench .avatar.slim .arm { --w: 3em }
+.workbench .avatar.slim .arm.left { left: 1em }
+.workbench .stage .avatar.amethyst .cape { --fabric: #6b29b0 }
+.avatar.amethyst .cape i:nth-child(2) { background: url(./assets/skins/cape.png) -1em -1em / 64em 32em no-repeat; image-rendering: pixelated; filter: none }
+
+.wardrobe,.wall-library { padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 13px }
+.wardrobe b,.wall-library b { display: flex; align-items: center; justify-content: space-between; font-size: 16px }
+.wardrobe small,.wall-library small { font-size: 13px; font-weight: 500; color: var(--text) }
+.wardrobe button,.wall-library button,#motion { border-radius: 8px; background: var(--base); color: var(--ink); padding: 8px; border: 1px solid var(--line); font-weight: 600; font-size: 14px }
+.wardrobe button:is(:hover,[aria-pressed=true]),.wall-library button:is(:hover,[aria-pressed=true]),#motion:hover {
+  background: var(--tap); color: var(--blue); border-color: var(--blue);
+}
+#outfits { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; margin-bottom: 5px }
+#outfits button { padding: 5px; width: 100%; aspect-ratio: 1 }
+#outfits button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--blue) }
+#outfits i { background-color: transparent; border-radius: 3px }
+#capes,.pose { display: flex; gap: 6px }
+.wardrobe #capes button,.pose button { flex: 1; padding-inline: 0 }
+.pose { margin-top: 5px }
+.pose #walk { background: var(--action); color: var(--on-action) }
+
+.wall-display { min-width: 0; background: var(--base); align-self: center }
+.wall-screen { position: relative; aspect-ratio: 8/5; overflow: hidden; background: #11151d }
+.wall-screen video,.wall-screen > img { display: block; width: 100%; height: 100%; object-fit: cover }
+#local-home { position: absolute; inset: 0; container-type: inline-size; display: grid; place-items: center; color: white; text-shadow: 0 1px 7px #000a; font-size: 3.3cqw; background: #11151d35 }
+#local-home > * { position: absolute }
+#local-home strong { bottom: 8%; padding: 1.5%; font-size: 2.7cqw; text-align: center; background: #228268; min-width: 55%; border-radius: 1.3cqw }
+.wall-status { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 12px 15px; min-height: 62px }
+#wall-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px }
+#motion { display: flex; gap: 6px; align-items: center; flex: none; font-size: 13px; padding: 6px 10px; color: var(--blue) }
+#wall-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px }
+#wall-list button { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; padding: 4px; font-size: 13px }
+#wall-list button[aria-pressed=true]::after { content: "✓"; position: absolute; top: 4px; right: 4px; width: 21px; text-align: center; border-radius: 4px; background: var(--base) }
+#wall-list img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 4px }
+#pick-wall { display: flex; align-items: center; justify-content: center; color: var(--blue); gap: 6px }
+@media (max-width: 1100px) {
+  .workbench #player-example,.workbench #wallpaper-example { grid-template-columns: minmax(0,1fr) 208px }
+  .wardrobe,.wall-library { padding: 13px; gap: 10px }
+  .workbench .stage { height: 390px }
+  #outfits button { padding: 4px }
+  .wall-status { padding-inline: 8px }
+  #wall-status,#motion { font-size: 12px }
+  .workbench #turn .avatar { font-size: min(2.65cqh,5.35cqw) }
+}
+@media (max-width: 950px) {
+  .workbench #player-example,.workbench #wallpaper-example { grid-template-columns: 1fr }
+  .workbench .stage { height: clamp(275px,38svh,410px) }
+  .workbench .stage > span { font-size: 12px }
+  .wardrobe,.wall-library { padding: 14px; gap: 10px }
+  .wardrobe { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center }
+  .wardrobe b:first-child,.pose,#outfits { grid-column: 1/-1 }
+  #outfits { grid-template-columns: repeat(12,minmax(0,1fr)); margin-bottom: 0; gap: 5px }
+  #outfits button { padding: 3px }
+  .pose { margin-top: 0 }
+  #wall-list { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px }
+}
+@media (max-width: 720px) {
+  #quick-look,.desktop.blue #quick-look { left: 50%; top: 35%; height: auto; width: auto; transform: translateX(-50%); white-space: nowrap; grid-template: auto / 28px auto; gap: 6px; background: #181530b8; border-radius: 10px; padding: 4px 8px }
+  #quick-look .mini { height: 39px; width: 28px }
+  #quick-look > span:last-child { background: none; padding: 0; backdrop-filter: none }
+  .desktop.blue #quick-look { left: 5%; transform: none; top: 54%; grid-template-columns: auto; padding-block: 9px }
+  .desktop.blue #quick-look .mini { display: none }
+  .workbench .desktop.blue #clock { font-size: min(12vw,70px) }
+  .workbench #clock { font-size: min(14vw,52px) }
+}
+@media (max-width: 620px) {
+  #outfits { grid-template-columns: repeat(6,minmax(0,1fr)) }
+  .wardrobe,.wall-library { padding: 12px }
+  .workbench #turn::before,.mini::before { bottom: 7% }
+  .workbench .stage { height: clamp(253px,34svh,320px) }
+  .workbench .stage > span { font-size: 11px }
+  .skin-title { font-size: 18px }
+  .wall-status { min-height: 46px; padding: 8px }
+  #motion { padding: 5px }
+  #motion svg { display: none }
+}
+
+
+.wall-screen #local-home { background: linear-gradient(90deg,#111a2970,transparent 48%,#121d2e38); font-size: 2.5cqw }
+.wall-nav { top: 15%; left: 2%; width: 15%; line-height: 2.65; font-size: 1.95cqw; text-align: center; font-weight: 600 }
+.wall-nav b { display: block; border: 1px solid #87f3cfab; border-radius: 1cqw; color: #b2ffec; background: #1d554d94 }
+#local-home strong { left: auto; right: 5%; min-width: 34% }
+#local-home .wall-face { left: 6%; bottom: 8%; width: 7%; --skin: url(./assets/skins/frost.png) }
+
+/* 同一张壁纸下的四套实机主页 */
+.workbench #skin-example.example { display: block; container-type: inline-size; background: var(--paper) }
+.pack-body { display: grid; grid-template-columns: minmax(0,1fr) clamp(230px,29cqw,300px) }
+.pack-view { background: var(--base); align-self: center }
+#pack-shot { position: relative; display: grid; place-items: center; isolation: isolate }
+#pack-screen { display: block; width: 100%; aspect-ratio: 8/5 }
+#pack-dialog { position: absolute; height: 94%; border-radius: 7% }
+#pack-shot:has(#pack-dialog:not([hidden])) #pack-screen { opacity: .35 }
+#pack-shot svg { position: absolute; right: 10px; bottom: 10px; width: 31px; height: 31px; padding: 6px; border-radius: 7px; background: #10141ddb; color: white }
+#pack-list { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; padding: 12px }
+#pack-list button { padding: 4px; font-size: 14px; font-weight: 600; color: var(--text); border-radius: 8px; border: 1px solid transparent }
+#pack-list button:hover,#pack-list button[aria-pressed=true] { background: var(--tap); color: var(--blue); border-color: currentColor }
+#pack-list img { display: block; border-radius: 5px; width: 100%; margin-bottom: 4px; aspect-ratio: 8/5 }
+.pack-info { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: clamp(16px,2.6cqw,30px) }
+.pack-info h3 { font-size: clamp(20px,2.5cqw,26px); line-height: 1.25 }
+.pack-info p,.pack-info small { color: var(--text); font-size: 14px; line-height: 1.6 }
+.pack-info small { font-size: 13px }
+#pack-meta { font-weight: 600; color: var(--blue) }
+.pack-info :is(a,button,input) { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 10px 5px; font-size: 14px; border-radius: 9px; font-weight: 600 }
+.pack-info :is(a,button,input):not(.primary) { color: var(--ink); background: var(--base); border: 1px solid var(--line) }
+.pack-info #pack-download { color: var(--blue); border-style: dashed }
+.pack-info :is(a,button):hover { border-color: var(--blue) }
+@container (max-width: 660px) {
+  .pack-body { grid-template-columns: minmax(0,1fr) }
+  #pack-list { gap: 3px; padding: 6px }
+  #pack-list button { padding: 3px; font-size: 12px }
+  .pack-info { gap: 8px; padding: 14px }
+  .pack-info small { font-size: 12px }
+}
+
+/* 联机房间 */
+.workbench #room-example.lobby {
+  display: block;
+  container-type: inline-size;
+  color: var(--ink);
+  background: var(--paper);
+}
+.room-steps { display: flex; border-bottom: 1px solid var(--line) }
+.room-steps button {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  gap: 9px; padding: 16px 0; color: var(--text); font-size: 15px; font-weight: 600;
+}
+.room-steps button span { display: grid; place-items: center; background: #ffffff0e; width: 25px; height: 25px; border-radius: 50%; font: 650 14px Figtree,sans-serif }
+.room-steps button:disabled { opacity: .5; cursor: not-allowed }
+.room-steps button:enabled:hover,.room-steps button[aria-pressed=true] { color: var(--blue); background: var(--tap) }
+.room-steps button[aria-pressed=true] { box-shadow: inset 0 -2px var(--blue) }
+.room-steps button[aria-pressed=true] span { background: var(--action); color: var(--on-action) }
+.room-flow { display: grid; grid-template-columns: 50% minmax(0,1fr); min-height: 362px }
+.room-flow > :not(.room-scene),#room-roster { padding: clamp(20px,3.5cqw,36px); min-width: 0 }
+.room-flow > :not(.room-scene) { display: flex; flex-direction: column; justify-content: center; gap: 12px }
+.room-person,.paste-line,.room-limit,.roster-title,.roster-actions { display: flex; align-items: center; gap: 11px }
+.room-person { margin-bottom: 6px; line-height: 1.4 }
+.room-person small,.room-person b { display: block }
+.room-person i,.wall-face {
+  width: 43px; aspect-ratio: 1; border-radius: 6px; image-rendering: pixelated;
+  background: var(--skin) 71.42857% 14.28571% / 800%,var(--skin) 14.28571% 14.28571% / 800%;
+}
+.lobby small,.lobby p { color: var(--text); font-size: 14px }
+.lobby label { font-weight: 600; font-size: 14px }
+.lobby input,.lobby textarea { display: block; width: 100%; font: inherit; font-weight: 500; color: var(--ink); border: 1px solid #9faec232; background: var(--base); border-radius: 9px; padding: 10px 13px; line-height: 1.55 }
+.lobby label input { margin-top: 6px }
+.lobby textarea { resize: vertical; min-height: 66px; font-size: 14px }
+.lobby textarea:focus,.lobby input:focus { outline: 1px solid var(--blue); outline-offset: 0 }
+.lobby .primary { padding-block: 10px; font-size: 15px; margin-top: 6px }
+.lobby :is(.room-flow,.roster-actions) button:not(.primary) { border: 1px solid var(--line); padding: 7px 12px; font-size: 14px; border-radius: 8px; background: #ffffff06; font-weight: 600 }
+.lobby :is(.room-flow,.roster-actions) button:not(.primary):hover { background: var(--tap); color: var(--blue) }
+#change-host,.paste-line button { margin-left: auto }
+.room-limit { margin-top: -6px; gap: 6px }
+#room-limit { width: 72px; padding: 6px; text-align: center; appearance: textfield }
+#room-limit::-webkit-inner-spin-button,#room-limit::-webkit-outer-spin-button { appearance: none }
+.room-limit small { margin-left: 6px }
+.room-scene {
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(#181b369c,transparent 48%,#151529db),url(./assets/live/sunset.jpg) center / cover;
+  text-shadow: 0 2px 14px #0a0e25aa; padding: 8% 3% 5%; text-align: center;
+}
+.room-landscape strong,.roster-title strong { display: block; font-size: clamp(21px,3cqw,30px); line-height: 1.25; overflow-wrap: anywhere }
+.room-landscape span,.roster-title span { display: inline-block; margin-top: 8px; color: #f2f5ff; font-weight: 600; font-size: 15px; white-space: nowrap }
+.party { display: flex; align-items: stretch; justify-content: center; height: 73%; min-height: 220px; width: 100% }
+.party > span { display: grid; place-items: center; flex: 1; container-type: size; position: relative }
+.party > span::before { content: ""; position: absolute; inset: auto 7% 0; height: 16%; background: radial-gradient(ellipse,#0d1022c9,transparent 65%) }
+.party .avatar { font-size: min(2.65cqh,5cqw); --angle: -24deg }
+.party > span:first-child:not(:last-child) .avatar { --angle: 24deg }
+#room-code { color: var(--blue); letter-spacing: .055em; font-family: Consolas,monospace; font-size: 16px }
+#room-roster { min-height: 362px }
+.roster-title { margin-bottom: 16px; justify-content: space-between }
+.roster-title span { margin: 0; color: var(--blue) }
+.lobby table { width: 100%; border-collapse: collapse; font-size: 15px; text-align: left; font-variant-numeric: tabular-nums }
+.lobby th { color: var(--text); font-size: 14px; font-weight: 500 }
+.lobby td,.lobby th { padding: 10px 4px; border-bottom: 1px solid var(--line) }
+.lobby td:last-child,.lobby th:last-child { text-align: right }
+.lobby td:nth-child(3) { color: var(--blue) }
+.lobby td .room-person { margin: 0 }
+.lobby td i { width: 36px }
+.lobby td small { font-size: 12px }
+#room-roster p { margin: 18px 0 }
+.roster-actions { justify-content: end }
+.roster-actions .primary { margin: 0 }
+.room-note { display: block; padding: 11px 16px; font-size: 13px; border-top: 1px solid var(--line) }
+@container (max-width: 590px) {
+  .room-steps button { flex-direction: column; padding: 10px 0; font-size: 13px; gap: 5px }
+  .room-steps button span { width: 21px; height: 21px; font-size: 12px }
+  .room-flow { grid-template-columns: minmax(0,1fr); min-height: 0 }
+  .room-scene { grid-row: 1; flex-direction: row; align-items: center; text-align: left; padding: 6px 16px; min-height: 106px }
+  .room-landscape { min-width: 0 }
+  .party { flex: none; width: 42%; min-height: 100px; height: 100px }
+  .room-flow > :not(.room-scene),#room-roster { padding: 15px; gap: 8px }
+  .lobby input,.lobby textarea { font-size: 16px }
+  .lobby th,.lobby td { font-size: 13px; padding: 11px 0 }
+  .lobby td .room-person { gap: 5px; font-size: 13px }
+  .lobby td i { width: 27px }
+  .lobby td small { font-size: 11px }
+  .lobby small.room-note { font-size: 12px }
+  #room-roster { min-height: 0 }
+}
+@container (max-width: 345px) {
+  #room-roster { padding-inline: 10px }
+  .lobby td,.lobby th { font-size: 12px }
+  .lobby td i { width: 22px }
+  .lobby #room-code { font-size: 14px }
+}
