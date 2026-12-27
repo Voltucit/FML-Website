@@ -109,7 +109,7 @@ body { background: var(--base); color: var(--ink); }
 
 /* ── Header ──────────────────────────────────────────────── */
 .product header { background: var(--bar); border-bottom: 1px solid var(--line); box-shadow: none; }
-.product .brand img, footer .brand img { border-radius: 10px; box-shadow: 0 5px 14px -6px #8149b873; }
+.product .brand img, .kicker .launcher-mark { filter: drop-shadow(0 3px 5px #8149b833); }
 .product nav a { position: relative; color: var(--text); }
 .product nav a::after {
   content: ""; position: absolute; left: 5px; right: 5px; bottom: 2px; height: 2px; border-radius: 2px;
@@ -143,8 +143,7 @@ body { background: var(--base); color: var(--ink); }
   box-shadow: 0 10px 26px -18px var(--shadow-strong), inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
   backdrop-filter: blur(14px);
 }
-.kicker .cube { width: 27px; }
-.cube { background: url(./assets/brand-cube.svg) center / contain no-repeat; }
+.kicker .launcher-mark { flex: none; width: 24px; height: 24px; }
 .stone { background-image: url(./assets/brand-crystal.svg); }
 .pitch h1 { margin: 22px 0 24px; line-height: 1.2; letter-spacing: -.035em; color: var(--ink); }
 .pitch h1 span {
@@ -182,6 +181,13 @@ body { background: var(--base); color: var(--ink); }
 }
 .product .demo video { border-radius: 17px; }
 .showcase .cube { filter: drop-shadow(0 16px 16px color-mix(in srgb, var(--brand-violet) 36%, transparent)); }
+.showcase .launcher-mark {
+  position: absolute;
+  width: clamp(34px, 10.5%, 86px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px var(--shadow-color)) drop-shadow(0 12px 14px var(--shadow-strong));
+}
 
 /* ── Feature playground ──────────────────────────────────── */
 #features { position: relative; }
