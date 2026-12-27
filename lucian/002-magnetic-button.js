@@ -7,11 +7,10 @@
   var txt = root.querySelector('.u002-txt')
   var orb = root.querySelector('.u002-orb')
   var live = root.querySelector('.u002-live')
-  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  var t = 0
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   root.addEventListener('pointermove', function (e) {
-    if (rm) return
+    if (rm.matches) return
     var r = btn.getBoundingClientRect()
     var dx = e.clientX - (r.left + r.width / 2)
     var dy = e.clientY - (r.top + r.height / 2)
@@ -24,17 +23,10 @@
     mag.style.translate = txt.style.translate = orb.style.translate = '0px 0px'
   })
 
-  btn.addEventListener('click', function () {
-    clearTimeout(t)
-    root.dataset.state = 'idle'
-    void btn.offsetWidth
-    root.dataset.state = 'go'
-    live.textContent = '正在准备 Windows 正式版下载'
-    t = setTimeout(function () {
-      if (root.isConnected) {
-        root.dataset.state = 'idle'
-        live.textContent = ''
-      }
-    }, rm ? 900 : 1900)
-  })
+  // 等待实际版本请求结束，失败、超时和成功都由同一状态复位。
+  new MutationObserver(function () {
+    var busy = btn.getAttribute('aria-busy') === 'true'
+    root.dataset.state = busy ? 'go' : 'idle'
+    live.textContent = busy ? '正在检查 Windows 正式版' : ''
+  }).observe(btn, { attributes: true, attributeFilter: ['aria-busy'] })
 })()

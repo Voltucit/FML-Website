@@ -31,6 +31,7 @@ function watchRelease() {
     const summary = first && !first.startsWith('#') ? first.split('。')[0].slice(0, 80) : '正式版已发布'
     return {
       tag, zip, page: release.html_url,
+      date: release.published_at?.slice(0, 10), body: release.body || '',
       note: [release.published_at?.slice(0, 10), summary].filter(Boolean).join(' · ')
     }
   }
@@ -48,6 +49,7 @@ function watchRelease() {
     $('#release').firstChild.textContent = (release?.tag || 'GitHub Releases') +
       (size ? ' · ' + (size / 1048576).toFixed(1) + ' MB' : '') + ' '
     if ($('#release-note')) $('#release-note').textContent = release?.note || ''
+    if (release) window.dispatchEvent(new CustomEvent('fml:release', { detail: release }))
     return url
   }
 
@@ -107,9 +109,16 @@ function watchRelease() {
         [...link.childNodes].reverse().find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()) ||
         link.lastChild
       const original = label.textContent
-      const hint = setTimeout(() => { label.textContent = '正在检查版本…' }, 300)
+      const hint = link.classList.contains('u002-btn') ? null : setTimeout(() => { label.textContent = '正在检查版本…' }, 300)
       try {
-        location.assign(await refresh())
+        const url = await refresh()
+        location.assign(url)
+        const guide = $('#install-tips')
+        if (url !== latest && guide?.showModal && !document.querySelector('dialog[open]')) {
+          $('#zip-name').textContent = decodeURIComponent(url.split('/').pop())
+          $('#manual-download').href = $('#release').href
+          guide.showModal()
+        }
       } finally {
         clearTimeout(hint)
         label.textContent = original
@@ -118,7 +127,9 @@ function watchRelease() {
       }
     })
   }
-  refresh()
+  // 等其他 defer 脚本注册好版本监听，首次请求也能同步到站内日志。
+  if (document.readyState === 'complete') refresh()
+  else document.addEventListener('DOMContentLoaded', refresh, { once: true })
 }
 
 watchRelease()
@@ -147,7 +158,14 @@ function initThemeToggle() {
     if (meta) meta.content = dark ? '#120d1d' : '#f8f3f8'
   }
 
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    if (!root.hasAttribute('data-system-theme')) return
+    root.dataset.theme = event.matches ? 'dark' : 'light'
+    sync()
+  })
+
   function apply() {
+    delete root.dataset.systemTheme
     root.dataset.theme = isDark() ? 'light' : 'dark'
     sync()
     const key = document.body.classList.contains('launcher') ? 'fml-studio-theme' :
@@ -248,7 +266,7 @@ playback.addEventListener('click', () => {
 })
 video.addEventListener('play', () => setButton(playback, 'pause', '暂停演示'))
 video.addEventListener('pause', () => setButton(playback, 'play', '播放演示'))
-$('video source').addEventListener('error', () => {
+video.querySelector('source:last-child').addEventListener('error', () => {
   requested = false
   $('.controls').hidden = true
 })
@@ -270,6 +288,16 @@ document.addEventListener('fullscreenchange', () => {
 const wallpaper = $('#wallpaper-example video')
 const wallStart = wallpaper.loop ? 0 : 12.2
 const wallEnd = wallpaper.loop ? Infinity : 14.75
+function wallVideoURL(name) {
+  const mobile = matchMedia('(max-width: 720px)').matches || navigator.connection?.saveData
+  return './assets/live/' + name + (mobile ? '-mobile' : '') + '.mp4?v=20261227a'
+}
+function prepareWallpaper() {
+  if (!wallpaper.hasAttribute('src')) {
+    wallpaper.poster = wallpaper.dataset.poster
+    wallpaper.src = wallVideoURL('elaina')
+  }
+}
 function playWallpaper() {
   if (wallpaper.hidden) return
   if (wallpaper.currentTime < wallStart || wallpaper.currentTime >= wallEnd) wallpaper.currentTime = wallStart
@@ -435,6 +463,7 @@ function selectCard(index) {
   $('#widgets').hidden = card === skinCard
   $('#presets').hidden = card !== skinCard || example === 'skin'
   if (example === 'room' && $('#room-action')) showRoom(0)
+  if (example === 'wallpaper') prepareWallpaper()
   if (example === 'wallpaper' && !reduced.matches && !navigator.connection?.saveData) playWallpaper()
   else wallpaper.pause()
   if (!workspace) viewer.scrollTop = 0
@@ -491,9 +520,9 @@ window.addEventListener('hashchange', openSharedHome)
 document.querySelectorAll('[data-demo-link]').forEach(link => {
   link.addEventListener('click', event => {
     const card = cards.find(item => item.dataset.example === link.dataset.demoLink)
-    if (!card) return
+    if (!card || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     card.click()
-    $('#features').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' })
+    workspace.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' })
   })
 })

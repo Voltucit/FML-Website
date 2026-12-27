@@ -12,8 +12,10 @@ let currentGame = 0
 function addInstance(game, index) {
   const item = document.createElement('button')
   item.setAttribute('aria-pressed', 'false')
-  item.innerHTML = '<img alt=""><span><b></b><small></small></span>'
-  item.querySelector('img').src = './assets/live/' + ['forest', 'stars', 'rain'][index % 3] + '.jpg'
+  item.innerHTML = '<img loading="lazy" decoding="async" alt=""><span><b></b><small></small></span>'
+  const scene = ['forest', 'stars', 'rain'][index % 3]
+  item.dataset.scene = './assets/live/' + scene + '.jpg'
+  item.querySelector('img').src = './assets/thumbs/' + scene + '.webp'
   item.querySelector('b').textContent = game.name
   item.querySelector('small').textContent = game.version + ' · ' + game.loader
   item.onclick = () => selectGame(index)
@@ -31,7 +33,7 @@ function selectGame(index) {
   $('.game-banner small').textContent = installing ? '原版游戏' : '当前版本'
   $('#game-title').textContent = game?.name || '安装游戏'
   $('#game-summary').textContent = installing ? '网页演示，不会下载游戏文件' : 'Minecraft ' + game.version + '  /  ' + game.loader
-  $('.game-banner').style.backgroundImage = 'linear-gradient(90deg,#1b102deb,#1b102d35),url("' + (instances.children[index] || instances.firstChild).querySelector('img').src + '")'
+  $('.game-banner').style.backgroundImage = 'linear-gradient(90deg,#1b102deb,#1b102d35),url("' + (instances.children[index] || instances.firstChild).dataset.scene + '")'
   if (installing) return
   $('#game-java').selectedIndex = game.java
   $('#game-dir').selectedIndex = game.dir
@@ -131,7 +133,7 @@ function showMod() {
 }
 mods.forEach(([id, name, author, loaders, type], i) => {
   const button = document.createElement('button')
-  button.innerHTML = `<img src="./assets/library/${id}.webp" alt=""><span><b>${name}</b><small>${type} · ${loaders.replaceAll(' ', ' / ')}</small></span>`
+  button.innerHTML = `<img loading="lazy" decoding="async" src="./assets/library/${id}.webp" alt=""><span><b>${name}</b><small>${type} · ${loaders.replaceAll(' ', ' / ')}</small></span>`
   button.setAttribute('aria-pressed', 'false')
   button.onclick = () => { modIndex = i; showMod() }
   modList.append(button)
@@ -164,7 +166,7 @@ function showScene(index) {
 }
 scenes.forEach(([id, name], i) => {
   const button = document.createElement('button')
-  button.innerHTML = `<img src="./assets/library/${id}.webp" alt="">${name}`
+  button.innerHTML = `<img loading="lazy" decoding="async" src="./assets/library/${id}.webp" alt="">${name}`
   button.setAttribute('aria-pressed', 'false')
   button.onclick = () => showScene(i)
   $('#scene-list').append(button)

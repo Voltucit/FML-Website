@@ -194,8 +194,8 @@ function useWall(name, src, image = false) {
 library.querySelectorAll('button').forEach((button, i) => {
   button.onclick = () => {
     choose(library, i)
-    wallpaper.poster = button.querySelector('img').src
-    useWall(button.textContent, './assets/live/' + button.dataset.video + '.mp4')
+    wallpaper.poster = './assets/live/' + button.dataset.video + '.jpg'
+    useWall(button.textContent, wallVideoURL(button.dataset.video))
   }
 })
 wallStatus.textContent = '主页预览 · ' + library.querySelector('button').textContent

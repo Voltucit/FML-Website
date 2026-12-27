@@ -1,0 +1,138 @@
+/* 首屏沿用图标配色，平移与原本的旋转分开。 */
+.opening .kicker { width: fit-content; padding: 6px 14px; border-radius: 99px; color: var(--blue) }
+.opening .kicker::before { content: ""; width: 8px; height: 8px; background: var(--grad); border-radius: 50% }
+.pitch p { width: 100%; text-wrap: balance }
+.product .meta { flex-wrap: wrap }
+@media (prefers-reduced-motion: no-preference) {
+  .pitch h1 span { background-size: 145% 100%; animation: hue-sweep 6s ease-in-out infinite alternate }
+  .showcase :is(.stone,.land) { transition: translate .45s ease-out; animation: float-mark 4s ease-in-out infinite alternate }
+  .showcase .land { translate: var(--drift-x,0) var(--drift-y,0) }
+  .showcase .stone {
+    translate: calc(-1 * var(--drift-x,0px)) calc(-1 * var(--drift-y,0px));
+    animation-duration: 3.4s; animation-direction: alternate-reverse;
+  }
+  .workbench .example:not([hidden]), .site-dialog[open] { animation: panel-in .26s var(--ease) }
+  @keyframes hue-sweep { to { background-position: 100% 50% } }
+  @keyframes float-mark { to { transform: translateY(-7px) rotate(var(--tilt)) } }
+  .showcase .land { --tilt: -9deg }
+  .showcase .stone { --tilt: 12deg }
+  @keyframes panel-in { from { opacity: .15; transform: translateY(7px) } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-download *, .hero-download *::before, .hero-download *::after { animation: none !important; transition: none !important }
+}
+
+/* 操作演示 */
+.product .actions .u002-btn { gap: 17px }
+.workbench .panel-title .demo-tools { display: flex; flex: none; gap: 8px; align-items: center }
+#copy-demo, .workbench .demo-tools #original {
+  display: inline-flex; gap: 6px; align-items: center; justify-content: center; white-space: nowrap;
+  font-size: 14px; line-height: 1.4; font-weight: 600;
+  border-radius: 99px; padding: 9px 14px; color: var(--text); border: 1px solid var(--line);
+}
+#copy-demo { background: var(--tap); color: var(--blue) }
+#copy-demo svg { width: 17px; height: 17px }
+#copy-demo:hover, .workbench .demo-tools #original:hover { background: var(--surface-3); color: var(--ink) }
+#demo-url { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; font: inherit; background: var(--paper); color: var(--text) }
+#wall-playback {
+  position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; display: grid;
+  place-items: center; border-radius: 50%; color: #fff; background: #180b2699; border: 1px solid #fff4;
+}
+#wall-playback:hover { background: #180b26db }
+#wall-playback svg, .site-dialog form svg { width: 19px; height: 19px }
+.project-data {
+  margin: 32px auto 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.project-data > :nth-child(2) { border-inline: 1px solid var(--line-strong) }
+.project-data span { display: block; color: var(--text); font-size: 14px; margin-bottom: 5px }
+.project-data strong { font-size: clamp(22px,2.05vw,32px); letter-spacing: -.03em }
+.project-data a:hover strong { color: var(--blue) }
+.project-data small { grid-column: 1/-1; color: var(--text); margin-top: 17px; font-size: 12px; text-wrap: balance }
+
+/* 版本记录与安装步骤 */
+dialog.site-dialog {
+  width: min(92vw,700px); max-height: 88svh; border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(20px,3.2vw,36px); font-size: 15px; line-height: 1.75; overflow-wrap: anywhere;
+  color: var(--text); background: var(--paper); overscroll-behavior: contain;
+}
+.site-dialog h2 { font-size: clamp(21px,3vw,28px); color: var(--ink); padding-right: 42px }
+.site-dialog h3 { font-size: 18px; color: var(--ink); margin: 0 0 4px; padding: 0 }
+.site-dialog form button { background: var(--tap); color: var(--blue) }
+.site-dialog form button:hover { background: var(--surface-3) }
+.site-dialog a { font-weight: 650; color: var(--blue) }
+.site-dialog a:hover { text-decoration: underline; text-underline-offset: 4px }
+.site-dialog a svg { width: 1em; height: 1em; vertical-align: middle }
+#install-tips { width: min(92vw,580px) }
+#install-tips p { margin: 12px 0 0 }
+#install-tips ol { margin-top: 10px }
+#install-tips li { padding: 16px 0 16px 46px }
+#install-tips li::before { width: 32px; top: 15px; background: var(--action-grad); color: white; font-weight: 750; font-size: 16px; border-radius: 11px }
+#changelog[open] { display: flex; flex-direction: column; height: min(82svh,760px) }
+.version-bar, .log-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px }
+.version-bar { margin-top: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line) }
+#log-version {
+  font: inherit; font-weight: 650; color: var(--blue); max-width: 100%; padding: 9px 14px;
+  background: var(--surface-2); border-radius: 12px; border: 1px solid var(--line);
+}
+#log-content { flex: 1; min-height: 0; overflow: auto; padding: 16px 12px 12px 0; overscroll-behavior: contain; scrollbar-width: thin }
+#log-content h3 { margin: 20px 0 6px; color: var(--blue) }
+#log-content > :first-child { margin-top: 0 }
+#log-content strong { color: var(--ink) }
+#log-content ul { margin: 0; padding-left: 21px }
+#log-content li { border: none; padding: 3px 0 }
+#log-content li::before { content: none }
+#log-content li::marker { color: var(--brand-violet) }
+.log-foot { padding: 14px 0 0; border-top: 1px solid var(--line) }
+
+@media (max-width: 1090px) {
+  .workbench .feature-picker { gap: 8px; padding-bottom: 0; margin-bottom: 10px; border: 0 }
+  .workbench #viewer-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .workbench #summary { margin-top: 0 }
+  .workbench #pick-feature { max-width: 70%; min-height: 42px; padding: 7px 10px; font: inherit; font-weight: 650; color: var(--blue); background: var(--paper); border: 1px solid var(--line); border-radius: 10px }
+}
+@media (min-width: 721px) and (max-width: 920px) {
+  .product .meta { font-size: 12px; gap: 7px }
+  .product .meta .badge { font-size: 12px; padding-inline: 8px }
+  .product .actions { gap: 5px; margin-block: 22px 10px }
+}
+@media (max-width: 720px) {
+  .opening .kicker { margin-inline: auto }
+  .opening { gap: 38px; padding-block: 30px 44px }
+  .product #features { margin-top: 34px }
+  .product .actions { margin-block: 18px 8px }
+  .product .pitch h1 { margin-block: 14px }
+  .product .meta { gap: 6px 9px }
+  .workbench .panel-title { display: flex; flex-direction: column; gap: 6px; margin: 0 0 9px }
+  .workbench .panel-title .demo-tools { gap: 10px; width: 100%; justify-content: space-between }
+  #copy-demo, .workbench .demo-tools #original { padding: 7px 10px; font-size: 13px; min-height: 38px }
+  .workbench .desktop { height: clamp(275px,35svh,340px) }
+  .manual-grid { gap: 9px; grid-template-columns: 1fr }
+  .manual-card:has(h3 button) { padding: 0 15px; border-radius: 17px }
+  .manual-card:has(h3 button) .manual-top { position: absolute; left: 12px; top: 14px; margin: 0; pointer-events: none }
+  .manual-card:has(h3 button) .manual-tag { display: none }
+  .manual-card .manual-num { width: 32px; height: 32px; font-size: 14px; border-radius: 10px }
+  .manual-card:has(h3 button) h3 { margin: 0; font-size: clamp(15px,4vw,18px) }
+  .manual-card h3 button {
+    display: flex; width: 100%; align-items: center; text-align: left; padding: 10px 2px 10px 40px;
+    justify-content: space-between; gap: 8px; min-height: 60px;
+  }
+  .manual-card h3 button::after { content: "+"; color: var(--blue); font-size: 22px; font-weight: 500 }
+  .manual-card h3 button[aria-expanded=true]::after { content: "−" }
+  .manual-card h3:has([aria-expanded=false]) ~ * { display: none }
+  .manual-card:has(h3 button) > :last-child { padding-bottom: 17px }
+  .project-data { margin-top: 22px; grid-template-columns: 1fr 1fr 1.32fr }
+  .project-data span { font-size: 12px }
+  .project-data strong { font-size: clamp(16px,4.4vw,22px) }
+  .site-dialog { font-size: 14px }
+  #changelog[open] { height: 86svh }
+  #install-tips li { padding-left: 38px }
+  #install-tips li::before { width: 28px; top: 16px; border-radius: 9px; font-size: 14px }
+  .log-foot { font-size: 13px }
+}
+@media (max-width: 360px) {
+  .product .meta { font-size: 11px }
+  .product .meta .badge { font-size: 11px; padding-inline: 8px }
+  .version-bar { font-size: 13px }
+  #log-version { padding: 8px }
+}
