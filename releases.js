@@ -29,28 +29,22 @@
   async function fetchVersions() {
     const versions = []
     const seen = new Set()
-    let downloads = 0
     for (let page = 1; ; page++) {
       const records = await request(api + '/releases?per_page=100&page=' + page)
       const previous = seen.size
       for (const record of records) {
-        if (record.draft || !record.tag_name || seen.has(record.tag_name)) continue
+        if (record.draft || !record.published_at || !record.tag_name || seen.has(record.tag_name)) continue
         seen.add(record.tag_name)
         versions.push({
           tag: record.tag_name, date: record.published_at.slice(0, 10),
           preview: record.prerelease, body: record.body || ''
         })
-        for (const asset of record.assets) {
-          if (asset.state === 'uploaded' && /^FMLauncher-.+-win-x64\.zip$/i.test(asset.name)) {
-            downloads += asset.download_count
-          }
-        }
       }
       if (records.length < 100) break
       if (seen.size === previous) throw Error('重复的分页数据')
     }
     if (!versions.length) throw Error('暂无发布记录')
-    return { versions, downloads }
+    return versions
   }
 
   // 只解释标题、列表、加粗和行内代码。发布说明中的 HTML 保留为纯文本。
@@ -101,14 +95,15 @@
 
   function render() {
     const items = versions()
-    const stable = items.find(item => !item.preview)
+    // 日志保留预发布版。正式版按已发布的独立标签计数，热修订也算一个版本。
+    const stable = items.filter(item => !item.preview)
     const cached = historyData && (historyData.snapshot || Date.now() - historyData.checked >= lifetime)
     const source = cached ? ' · 缓存于 ' + new Date(historyData.checked).toLocaleDateString('zh-CN') : ''
-    if (historyData && stable) {
-      $('#zip-total').textContent = historyData.downloads.toLocaleString('zh-CN')
+    if (historyData) {
+      $('#stable-total').textContent = stable.length.toLocaleString('zh-CN')
       $('#star-total').textContent = historyData.stars.toLocaleString('zh-CN')
-      $('#published').textContent = stable.date
-      $('#stats-source').textContent = 'GitHub · 仅统计 Windows x64 ZIP 下载次数' + source
+      $('#published').textContent = stable[0]?.date || '—'
+      $('#stats-source').textContent = '数据来自 GitHub，正式版数量不含预发布版' + source
       $('.project-data').hidden = false
     }
     if (!dialog.open) return
@@ -119,7 +114,7 @@
     }
     picker.replaceChildren(...items.map(item => new Option(item.tag + (item.preview ? ' · 预发布' : ''), item.tag)))
     picker.disabled = false
-    picker.value = items.find(item => item.tag === selectedTag)?.tag || stable?.tag || items[0].tag
+    picker.value = items.find(item => item.tag === selectedTag)?.tag || stable[0]?.tag || items[0].tag
     showNotes()
   }
 
@@ -128,9 +123,9 @@
     loading = true
     nextCheck = Date.now() + lifetime
     try {
-      const [details, repo] = await Promise.all([fetchVersions(), request(api)])
+      const [records, repo] = await Promise.all([fetchVersions(), request(api)])
       if (!Number.isSafeInteger(repo.stargazers_count)) throw Error('缺少 Stars 数据')
-      historyData = { ...details, checked: Date.now(), stars: repo.stargazers_count }
+      historyData = { versions: records, checked: Date.now(), stars: repo.stargazers_count }
       try { localStorage.setItem(key, JSON.stringify(historyData)) } catch {}
     } catch {
       // 不用残缺的分页结果覆盖上一次完整统计。
@@ -143,8 +138,9 @@
 
   function valid(data) {
     return data && Number.isFinite(data.checked) && Number.isSafeInteger(data.stars) &&
-      Number.isSafeInteger(data.downloads) && Array.isArray(data.versions) && data.versions.length &&
-      data.versions.every(v => v && typeof v.tag === 'string' && typeof v.body === 'string' && typeof v.date === 'string')
+      Array.isArray(data.versions) && data.versions.length &&
+      data.versions.every(v => v && typeof v.tag === 'string' && typeof v.body === 'string' &&
+        typeof v.date === 'string' && typeof v.preview === 'boolean')
   }
 
   picker.onchange = () => {
@@ -189,7 +185,7 @@
     }
   } catch {}
   if (!historyData) {
-    request('./assets/releases.json').then(data => {
+    request('./assets/releases.json?v=20261227b').then(data => {
       // 站内快照始终标明缓存日期，即便刚刚发布。
       if (!historyData && valid(data)) {
         historyData = { ...data, snapshot: true }
