@@ -22,6 +22,70 @@ async function copyAddress(button, fallback, hash) {
   copyTimers.set(button, setTimeout(() => { label.textContent = button.dataset.caption }, 2200))
 }
 
+// 共享 GitHub 的限流窗口。发布快照只使用官网自己的数据源，不读浏览器里的旧版本记录。
+const releaseSource = (() => {
+  const api = 'https://api.github.com/repos/Voltucit/FocusMinecraft-Launcher'
+  const local = './assets/releases.json?v=20261228b'
+  const synced = 'https://raw.githubusercontent.com/Voltucit/FML-Website/release-data/releases.json'
+  let retryAt = 0
+  let pending
+  let lastRead = 0
+  let mirror
+  let bundled
+
+  async function read(url, timeout, github = false) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeout)
+    try {
+      const response = await fetch(url, {
+        credentials: 'omit', cache: 'no-store', signal: controller.signal, redirect: 'error'
+      })
+      if (github && (response.status === 403 || response.status === 429)) {
+        const delay = Number(response.headers.get('Retry-After')) * 1000
+        const reset = Number(response.headers.get('X-RateLimit-Reset')) * 1000
+        retryAt = Math.max(retryAt, Date.now() + (delay || 60000), reset || 0)
+      }
+      if (!response.ok) throw Object.assign(Error('HTTP ' + response.status), { status: response.status })
+      return await response.json()
+    } finally { clearTimeout(timer) }
+  }
+  async function request(path) {
+    if (Date.now() < retryAt) throw Error('API rate limited')
+    return read(api + path, path === '/releases/latest' ? 4500 : 7500, true)
+  }
+  async function snapshot(url) {
+    const data = await read(url, url === local ? 3500 : 4000)
+    const last = data?.latest
+    if (!Number.isFinite(data?.checked) || !Number.isSafeInteger(data.stars) || data.stars < 0 ||
+        !Array.isArray(data.versions) || !Array.isArray(last?.assets) || !Number.isFinite(Date.parse(last.published_at)) ||
+        !data.versions.every(v => v && typeof v.tag === 'string' && typeof v.date === 'string' &&
+          typeof v.preview === 'boolean' && typeof v.body === 'string') ||
+        new Set(data.versions.map(v => v.tag)).size !== data.versions.length ||
+        !data.versions.some(v => v.tag === last.tag_name && !v.preview && v.date === last.published_at?.slice(0, 10))) {
+      throw Error('Invalid release snapshot')
+    }
+    return { ...data, source: url === local ? '官网内置数据' : '官网同步数据' }
+  }
+  function bundledData() {
+    if (!bundled) bundled = snapshot(local).catch(() => { bundled = null; return null })
+    return bundled
+  }
+  function fallback(force = false) {
+    if (pending) return pending
+    if (!force && mirror && Date.now() - lastRead < 30000) return Promise.resolve(mirror)
+    // 同步分支和 Pages 更新顺序可能不同。只保留较新的完整记录。
+    pending = Promise.all([snapshot(synced).catch(() => null), bundledData()]).then(([remote, site]) => {
+      mirror = [remote, site, mirror].filter(Boolean).sort((a, b) =>
+        Date.parse(b.latest.published_at) - Date.parse(a.latest.published_at) || b.checked - a.checked
+      )[0]
+      lastRead = Date.now()
+      return mirror
+    }).finally(() => { pending = null })
+    return pending
+  }
+  return { request, bundledData, fallback, get retryAt() { return retryAt } }
+})()
+
 // 下载与演示区独立初始化，页面长时间打开也能跟上最新正式版。
 function watchRelease() {
   const project = 'Voltucit/FocusMinecraft-Launcher'
@@ -32,40 +96,41 @@ function watchRelease() {
   const interval = 5 * 60 * 1000
   let inFlight = null
   let lastCheck = 0
-  let retryAt = 0
+  let confirmed
   let timer
   let downloading = false
 
   // 只接受该标签下已上传的 Windows x64 包。热修订标签中的 + 在文件名里是 -。
   function parseRelease(release) {
     const tag = release.tag_name
-    if (!tag || release.draft || release.prerelease ||
+    if (typeof tag !== 'string' || !/^v[\w.+-]+$/i.test(tag) || release.draft !== false || release.prerelease !== false ||
+        !Number.isFinite(Date.parse(release.published_at)) ||
         !release.html_url?.startsWith(releases + 'tag/') ||
         decodeURIComponent(release.html_url) !== releases + 'tag/' + tag) return null
 
     const file = 'FMLauncher-' + tag.replace(/^v/, '').replaceAll('+', '-') + '-win-x64.zip'
     const zip = release.assets?.find(asset =>
-      asset.name === file && asset.state === 'uploaded' &&
+      asset.name === file && asset.state === 'uploaded' && asset.size > 0 &&
       asset.browser_download_url?.startsWith(releases + 'download/') &&
       decodeURIComponent(asset.browser_download_url) === releases + 'download/' + tag + '/' + file
     )
     const first = release.body?.trim().split('\n')[0].replace(/\*\*/g, '').trim()
     const summary = first && !first.startsWith('#') ? first.split('。')[0].slice(0, 80) : '正式版已发布'
     return {
-      tag, zip, page: release.html_url,
+      tag, zip, page: release.html_url, published: Date.parse(release.published_at),
       date: release.published_at?.slice(0, 10), body: release.body || '',
       note: [release.published_at?.slice(0, 10), summary].filter(Boolean).join(' · ')
     }
   }
 
   function render(release) {
-    // 失败时撤下之前的直链，防止在新版本发布后继续下载旧包。
+    // 所有入口、版本信息与更新日志使用同一次核验结果。
     const url = release?.zip?.browser_download_url || latest
     unavailable = !release?.zip
     setLabels()
     for (const link of downloads) link.href = url
     for (const link of logs) {
-      link.href = release?.page || latest
+      link.href = link.id === 'release' && release?.snapshot ? latest : release?.page || latest
       link.title = release ? '查看 ' + release.tag + ' 更新日志' : '查看最新正式版'
     }
     $('.badge').textContent = release ? release.tag + ' 正式版' : '正式版'
@@ -77,36 +142,37 @@ function watchRelease() {
     return url
   }
 
-  async function fetchLatest() {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 6500)
+  // 接口正常时始终以 /latest 为准。缺包、草稿或无效响应不能退回旧安装包。
+  async function fetchLatest(force) {
+    let record
     try {
-      const response = await fetch('https://api.github.com/repos/' + project + '/releases/latest', {
-        signal: controller.signal, credentials: 'omit', cache: 'no-store'
-      })
-      if (response.status === 403 || response.status === 429) {
-        const delay = Number(response.headers.get('Retry-After')) * 1000
-        const reset = Number(response.headers.get('X-RateLimit-Reset')) * 1000
-        retryAt = Math.max(Date.now() + (delay || 60000), reset || 0)
+      record = await releaseSource.request('/releases/latest')
+    } catch (error) {
+      if (error.status === 404 || error instanceof SyntaxError) return null
+      const data = await releaseSource.fallback(force)
+      if (!data) return null
+      const version = data.versions.find(v => v.tag === data.latest.tag_name)
+      const candidate = parseRelease({ ...data.latest, body: version.body })
+      // 浏览器已核验过更新的正式版时，不允许较早的镜像覆盖它。
+      const fallback = confirmed && confirmed.published >= candidate?.published ? { ...confirmed } : candidate
+      if (!fallback) return null
+      // 不把历史标签的直链当作最新版。GitHub 仅在当前正式版包含该文件时提供下载。
+      if (fallback.zip) {
+        fallback.zip = { ...fallback.zip, browser_download_url: latest + '/download/' + encodeURIComponent(fallback.zip.name) }
       }
-      if (!response.ok) return null
-      return parseRelease(await response.json())
-    } catch {
-      return null
-    } finally {
-      clearTimeout(timeout)
+      return { ...fallback, snapshot: data }
     }
+    confirmed = parseRelease(record)
+    return confirmed
   }
 
-  // 共享请求。限流时保留手动入口，避免重试消耗更多额度。
-  function refresh() {
+  function refresh(force = false) {
     if (inFlight) return inFlight
-    if (Date.now() < retryAt) return Promise.resolve(latest)
     clearTimeout(timer)
-    inFlight = fetchLatest().then(render).finally(() => {
+    inFlight = fetchLatest(force).catch(() => null).then(render).finally(() => {
       inFlight = null
       lastCheck = Date.now()
-      timer = setTimeout(resume, Math.max(interval, retryAt - lastCheck))
+      timer = setTimeout(resume, interval)
     })
     return inFlight
   }
@@ -117,7 +183,7 @@ function watchRelease() {
   document.addEventListener('visibilitychange', resume)
   window.addEventListener('focus', resume)
   window.addEventListener('pageshow', event => { if (event.persisted) resume() })
-  window.addEventListener('online', refresh)
+  window.addEventListener('online', () => refresh(true))
 
   const panel = $('#download-options')
   const retry = $('#retry-download')
@@ -155,11 +221,11 @@ function watchRelease() {
     $('#download-url').hidden = true
     retry.textContent = failed ? '重新检查' : '仍要下载 Windows 版'
     clearTimeout(retryTimer)
-    const delay = retryAt - Date.now()
+    const delay = failed ? releaseSource.retryAt - Date.now() : 0
     retry.disabled = delay > 0
     if (delay > 0) {
       errorLine.hidden = false
-      const time = new Date(retryAt).toLocaleTimeString('zh-CN')
+      const time = new Date(releaseSource.retryAt).toLocaleTimeString('zh-CN')
       errorLine.textContent = 'GitHub 请求次数已达上限，请在 ' + time + ' 后重试，也可以直接手动下载。'
       retryTimer = setTimeout(() => {
         retry.disabled = false
@@ -181,7 +247,7 @@ function watchRelease() {
       else if (!link.classList.contains('u002-btn')) labels[[...downloads].indexOf(link)].textContent = '正在检查版本…'
     }, 300)
     try {
-      const url = await refresh()
+      const url = await refresh(true)
       if (link === retry && !panel.open) return
       if (url === latest) { showOptions(true); return }
       if (panel.open) panel.close()
@@ -189,7 +255,7 @@ function watchRelease() {
       const guide = $('#install-tips')
       if (!other && guide?.showModal && !document.querySelector('dialog[open]')) {
         $('#zip-name').textContent = decodeURIComponent(url.split('/').pop())
-        $('#manual-download').href = $('#release').href
+        $('#manual-download').href = latest
         guide.showModal()
       }
     } finally {

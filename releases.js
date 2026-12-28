@@ -1,9 +1,7 @@
 // 历史记录和统计不参与下载决策。直链始终由 main.js 重新查询并校验。
 ;(function () {
-  const api = 'https://api.github.com/repos/Voltucit/FocusMinecraft-Launcher'
   const project = 'https://github.com/Voltucit/FocusMinecraft-Launcher/releases'
-  const key = 'fml-release-history-v1'
-  const lifetime = 15 * 60 * 1000
+  const lifetime = 5 * 60 * 1000
   const dialog = $('#changelog')
   const picker = $('#log-version')
   const content = $('#log-content')
@@ -14,23 +12,11 @@
   let selectedTag = ''
   let rendered
 
-  async function request(url) {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 8000)
-    try {
-      const response = await fetch(url, { credentials: 'omit', signal: controller.signal, cache: 'no-cache' })
-      if (!response.ok) throw Error('HTTP ' + response.status)
-      return await response.json()
-    } finally {
-      clearTimeout(timeout)
-    }
-  }
-
   async function fetchVersions() {
     const versions = []
     const seen = new Set()
     for (let page = 1; ; page++) {
-      const records = await request(api + '/releases?per_page=100&page=' + page)
+      const records = await releaseSource.request('/releases?per_page=100&page=' + page)
       const previous = seen.size
       for (const record of records) {
         if (record.draft || !record.published_at || !record.tag_name || seen.has(record.tag_name)) continue
@@ -140,11 +126,10 @@
   function render() {
     const items = versions()
     const stable = items.filter(item => !item.preview)
-    const cached = historyData && (historyData.snapshot || Date.now() - historyData.checked >= lifetime)
-    const source = cached ? ' · 缓存于 ' + new Date(historyData.checked).toLocaleDateString('zh-CN') : ''
+    const source = historyData?.source ? ' · ' + historyData.source : ''
     if (historyData) {
       $('#stable-total').textContent = stable.length.toLocaleString('zh-CN')
-      $('#star-total').textContent = historyData.stars.toLocaleString('zh-CN')
+      $('#star-total').textContent = historyData.stars?.toLocaleString('zh-CN') || '—'
       $('#published').textContent = stable[0]?.date || '—'
       $('#stats-source').textContent = '数据来自 GitHub，正式版数量不含预发布版' + source
       $('.project-data').hidden = false
@@ -171,49 +156,40 @@
     if (picker.value) copyAddress(copy, manual, '#release=' + encodeURIComponent(picker.value))
   }
 
+  // Stars 和历史记录独立刷新。单个接口失败时不丢弃另一个接口的有效结果。
   async function refresh(force = false) {
     if (loading || document.hidden || (!force && Date.now() < nextCheck)) return
     loading = true
     nextCheck = Date.now() + lifetime
     try {
-      const [records, repo] = await Promise.all([fetchVersions(), request(api)])
-      if (!Number.isSafeInteger(repo.stargazers_count)) throw Error('缺少 Stars 数据')
-      historyData = { versions: records, checked: Date.now(), stars: repo.stargazers_count }
-      try { localStorage.setItem(key, JSON.stringify(historyData)) } catch {}
-    } catch {
-      // 不用残缺的分页结果覆盖上一次完整统计。
-      nextCheck = Date.now() + 5 * 60 * 1000
+      const [list, repo] = await Promise.allSettled([fetchVersions(), releaseSource.request('')])
+      const records = list.status === 'fulfilled' ? list.value : null
+      const stars = repo.status === 'fulfilled' ? repo.value.stargazers_count : null
+      const hasStars = Number.isSafeInteger(stars) && stars >= 0
+      const complete = records && hasStars
+      const backup = complete ? null : (await releaseSource.fallback()) || historyData
+      if (!complete) nextCheck = Date.now() + 5 * 60 * 1000
+      if (!records && !backup) return
+      historyData = {
+        versions: records || backup.versions,
+        stars: hasStars ? stars : backup?.stars,
+        source: complete ? '' : backup?.source || '部分数据暂不可用',
+        checked: complete ? Date.now() : backup?.checked || 0
+      }
     } finally {
       loading = false
       render()
     }
   }
 
-  function valid(data) {
-    return data && Number.isFinite(data.checked) && Number.isSafeInteger(data.stars) &&
-      Array.isArray(data.versions) && data.versions.length &&
-      data.versions.every(v => v && typeof v.tag === 'string' && typeof v.body === 'string' &&
-        typeof v.date === 'string' && typeof v.preview === 'boolean')
-  }
-
-  // 首屏只查询最新正式版。下载区进入附近视口或打开日志时才加载历史及 Stars。
   function activate() {
     if (!activated) {
       activated = true
       observer.disconnect()
-      try {
-        const saved = JSON.parse(localStorage.getItem(key))
-        if (valid(saved)) {
-          historyData = saved
-          nextCheck = Math.min(Date.now(), saved.checked) + lifetime
-        }
-      } catch {}
-      if (!historyData) {
-        snapshotLoading = true
-        request('./assets/releases.json?v=20261228a').then(data => {
-          if (!historyData && valid(data)) historyData = { ...data, snapshot: true }
-        }).catch(() => {}).finally(() => { snapshotLoading = false; render() })
-      }
+      snapshotLoading = true
+      releaseSource.bundledData().then(data => {
+        if (!historyData && data) historyData = data
+      }).finally(() => { snapshotLoading = false; render() })
       setInterval(() => refresh(), lifetime)
     }
     refresh()
@@ -252,7 +228,9 @@
     const changed = latest?.tag !== detail.tag
     latest = { tag: detail.tag, date: detail.date, body: detail.body, preview: false }
     if (!activated) return
-    if (changed && !historyData?.versions.some(item => item.tag === latest.tag)) refresh(true)
+    if (detail.snapshot && (!historyData || detail.snapshot.checked >= historyData.checked)) {
+      historyData = detail.snapshot
+    } else if (changed && !historyData?.versions.some(item => item.tag === latest.tag)) refresh(true)
     render()
   })
   window.addEventListener('online', () => { if (activated) refresh(true) })

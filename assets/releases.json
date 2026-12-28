@@ -1,6 +1,6 @@
 {
-  "checked": 1798388274109,
-  "stars": 4,
+  "checked": 1798429261531,
+  "stars": 5,
   "versions": [
     {
       "tag": "v2.1.8",
@@ -134,5 +134,20 @@
       "preview": false,
       "body": "实现内存优化"
     }
-  ]
+  ],
+  "latest": {
+    "tag_name": "v2.1.8",
+    "html_url": "https://github.com/Voltucit/FocusMinecraft-Launcher/releases/tag/v2.1.8",
+    "published_at": "2026-12-27T16:14:28Z",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "FMLauncher-2.1.8-win-x64.zip",
+        "size": 11741300,
+        "state": "uploaded",
+        "browser_download_url": "https://github.com/Voltucit/FocusMinecraft-Launcher/releases/download/v2.1.8/FMLauncher-2.1.8-win-x64.zip"
+      }
+    ]
+  }
 }

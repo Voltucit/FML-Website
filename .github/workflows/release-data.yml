@@ -1,0 +1,48 @@
+name: Sync public FML releases
+on:
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/sync-releases.mjs'
+      - '.github/workflows/release-data.yml'
+
+permissions:
+  contents: write
+
+concurrency: fml-release-data
+
+jobs:
+  sync:
+    if: github.repository == 'Voltucit/FML-Website' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 1
+      - name: Verify and collect release metadata
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/sync-releases.mjs
+      - name: Update the isolated release-data branch only on changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=refs/heads/release-data
+          parent=()
+          if [[ -n "$(git ls-remote --heads origin "$ref")" ]]; then
+            git fetch --depth=1 origin "$ref"
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+            git show FETCH_HEAD:releases.json > previous.json
+            if node -e "const a=require('./previous.json'), b=require('./releases.json'); delete a.checked; delete b.checked; process.exitCode=Number(JSON.stringify(a)!==JSON.stringify(b))"; then
+              echo "No changes"
+              exit 0
+            fi
+          fi
+          blob=$(git hash-object -w releases.json)
+          tree=$(printf '100644 blob %s\treleases.json\n' "$blob" | git mktree)
+          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${parent[@]}" -m "Sync FML release metadata")
+          git push origin "$commit:$ref"
