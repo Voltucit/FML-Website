@@ -1,5 +1,27 @@
 const $ = selector => document.querySelector(selector)
 
+const pageVisible = () => !document.hidden && !document.querySelector('dialog[open]')
+const copyTimers = new WeakMap()
+async function copyAddress(button, fallback, hash) {
+  const label = button.querySelector('span') || button
+  const url = new URL(location.protocol === 'file:' ? $('link[rel=canonical]').href : location.href)
+  url.search = ''
+  url.hash = hash
+  clearTimeout(copyTimers.get(button))
+  button.dataset.caption ||= label.textContent
+  fallback.hidden = true
+  try {
+    await navigator.clipboard.writeText(url.href)
+    label.textContent = '链接已复制'
+  } catch {
+    fallback.value = url.href
+    fallback.hidden = false
+    fallback.select()
+    label.textContent = '请手动复制'
+  }
+  copyTimers.set(button, setTimeout(() => { label.textContent = button.dataset.caption }, 2200))
+}
+
 // 下载与演示区独立初始化，页面长时间打开也能跟上最新正式版。
 function watchRelease() {
   const project = 'Voltucit/FocusMinecraft-Launcher'
@@ -39,6 +61,8 @@ function watchRelease() {
   function render(release) {
     // 失败时撤下之前的直链，防止在新版本发布后继续下载旧包。
     const url = release?.zip?.browser_download_url || latest
+    unavailable = !release?.zip
+    setLabels()
     for (const link of downloads) link.href = url
     for (const link of logs) {
       link.href = release?.page || latest
@@ -74,7 +98,7 @@ function watchRelease() {
     }
   }
 
-  // 定时器、重新激活和点击共用同一请求。限流期间直接使用 GitHub 最新发布页。
+  // 共享请求。限流时保留手动入口，避免重试消耗更多额度。
   function refresh() {
     if (inFlight) return inFlight
     if (Date.now() < retryAt) return Promise.resolve(latest)
@@ -95,36 +119,93 @@ function watchRelease() {
   window.addEventListener('pageshow', event => { if (event.persisted) resume() })
   window.addEventListener('online', refresh)
 
+  const panel = $('#download-options')
+  const retry = $('#retry-download')
+  const errorLine = $('#download-error')
+  const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent
+  const mac = /mac/i.test(platform)
+  const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile|\biOS\b/i.test(platform + ' ' + navigator.userAgent) ||
+    (mac && navigator.maxTouchPoints > 1)
+  const other = mobile || mac || /Linux|Chrome OS|CrOS/i.test(platform)
+  const status = $('#device-notice')
+  const notice = mobile ? '请在 Windows 10 / 11 电脑上运行启动器。' :
+    other ? '暂未提供 ' + (mac ? 'macOS' : 'Linux / ChromeOS') + ' 版，仅支持 Windows x64。' : ''
+  let retryTimer
+  const labels = [...downloads].map(link => link.querySelector('.js-download-label') ||
+    [...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()))
+  const originals = labels.map(node => node.textContent)
+  let unavailable = false
+  function setLabels() {
+    labels.forEach((node, i) => {
+      node.textContent = other ? '在电脑上下载' : unavailable ? '查看下载选项' : originals[i]
+    })
+    status.textContent = notice || (unavailable ? '暂时无法确认最新安装包，可重试或前往 GitHub。' : '')
+    status.hidden = !status.textContent
+  }
+  setLabels()
+  $('#download-tools').hidden = !other
+  $('#send-pc').onclick = () => showOptions(false)
+  $('#copy-download').onclick = () => copyAddress($('#copy-download'), $('#download-url'), '#download')
+  function showOptions(failed) {
+    if (!panel?.showModal) { location.assign(latest); return }
+    $('#options-heading').textContent = other ? '在电脑上下载' : '暂时无法确认最新安装包'
+    $('#options-description').textContent = notice || '可重新检查正式版，或在 GitHub 发布页的 Assets 中选择以 win-x64.zip 结尾的文件。'
+    $('#pc-share').hidden = !other
+    errorLine.hidden = !failed
+    $('#download-url').hidden = true
+    retry.textContent = failed ? '重新检查' : '仍要下载 Windows 版'
+    clearTimeout(retryTimer)
+    const delay = retryAt - Date.now()
+    retry.disabled = delay > 0
+    if (delay > 0) {
+      errorLine.hidden = false
+      const time = new Date(retryAt).toLocaleTimeString('zh-CN')
+      errorLine.textContent = 'GitHub 请求次数已达上限，请在 ' + time + ' 后重试，也可以直接手动下载。'
+      retryTimer = setTimeout(() => {
+        retry.disabled = false
+        errorLine.textContent = '现在可以重新检查正式版。'
+      }, delay + 100)
+    } else if (failed) {
+      errorLine.textContent = navigator.onLine ? '未找到可用的 Windows x64 安装包，请稍后重试。' : '当前处于离线状态，请联网后再试。'
+    }
+    if (!panel.open && !document.querySelector('dialog[open]')) panel.showModal()
+  }
+  retry.onclick = () => startDownload(retry)
+
+  async function startDownload(link) {
+    if (downloading) return
+    downloading = true
+    link.setAttribute('aria-busy', 'true')
+    const hint = setTimeout(() => {
+      if (link === retry) retry.textContent = '正在检查版本…'
+      else if (!link.classList.contains('u002-btn')) labels[[...downloads].indexOf(link)].textContent = '正在检查版本…'
+    }, 300)
+    try {
+      const url = await refresh()
+      if (link === retry && !panel.open) return
+      if (url === latest) { showOptions(true); return }
+      if (panel.open) panel.close()
+      location.assign(url)
+      const guide = $('#install-tips')
+      if (!other && guide?.showModal && !document.querySelector('dialog[open]')) {
+        $('#zip-name').textContent = decodeURIComponent(url.split('/').pop())
+        $('#manual-download').href = $('#release').href
+        guide.showModal()
+      }
+    } finally {
+      clearTimeout(hint)
+      setLabels()
+      link.removeAttribute('aria-busy')
+      downloading = false
+    }
+  }
   for (const link of downloads) {
-    link.addEventListener('click', async event => {
-      // 保留浏览器在新标签页打开、复制链接等原生行为。
+    link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
           event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
-      if (downloading) return
-      downloading = true
-      link.setAttribute('aria-busy', 'true')
-      // 按钮前可能有图标，仅在请求较慢时临时改动文字。
-      const label = link.querySelector('.js-download-label') ||
-        [...link.childNodes].reverse().find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()) ||
-        link.lastChild
-      const original = label.textContent
-      const hint = link.classList.contains('u002-btn') ? null : setTimeout(() => { label.textContent = '正在检查版本…' }, 300)
-      try {
-        const url = await refresh()
-        location.assign(url)
-        const guide = $('#install-tips')
-        if (url !== latest && guide?.showModal && !document.querySelector('dialog[open]')) {
-          $('#zip-name').textContent = decodeURIComponent(url.split('/').pop())
-          $('#manual-download').href = $('#release').href
-          guide.showModal()
-        }
-      } finally {
-        clearTimeout(hint)
-        label.textContent = original
-        link.removeAttribute('aria-busy')
-        downloading = false
-      }
+      if (other) showOptions(unavailable)
+      else startDownload(link)
     })
   }
   // 等其他 defer 脚本注册好版本监听，首次请求也能同步到站内日志。
@@ -241,7 +322,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let requested = !(reduced.matches || navigator.connection?.saveData)
 let visible = false
 function syncPlayback() {
-  if (!requested || !visible || document.hidden || viewer.open) {
+  if (!requested || !visible || !pageVisible()) {
     video.pause()
     return
   }
@@ -253,7 +334,6 @@ new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting && entry.intersectionRatio >= .12
   syncPlayback()
 }, { threshold: [0,.12] }).observe(video)
-document.addEventListener('visibilitychange', syncPlayback)
 reduced.addEventListener('change', () => {
   if (reduced.matches) {
     requested = false
@@ -286,8 +366,8 @@ document.addEventListener('fullscreenchange', () => {
 
 // 独立布局样稿使用实机片段，首页中的本机壁纸则完整循环播放。
 const wallpaper = $('#wallpaper-example video')
-const wallStart = wallpaper.loop ? 0 : 12.2
-const wallEnd = wallpaper.loop ? Infinity : 14.75
+let wallRequested = !(reduced.matches || navigator.connection?.saveData)
+let wallInView = false
 function wallVideoURL(name) {
   const mobile = matchMedia('(max-width: 720px)').matches || navigator.connection?.saveData
   return './assets/live/' + name + (mobile ? '-mobile' : '') + '.mp4?v=20261227a'
@@ -298,21 +378,22 @@ function prepareWallpaper() {
     wallpaper.src = wallVideoURL('elaina')
   }
 }
-function playWallpaper() {
-  if (wallpaper.hidden) return
-  if (wallpaper.currentTime < wallStart || wallpaper.currentTime >= wallEnd) wallpaper.currentTime = wallStart
-  wallpaper.play().catch(() => {})
+function syncWallpaper() {
+  if (wallRequested && wallInView && pageVisible() && !wallpaper.hidden && !$('#wallpaper-example').hidden) {
+    wallpaper.play().catch(() => {})
+  } else wallpaper.pause()
 }
-wallpaper.addEventListener('timeupdate', () => {
-  if (wallpaper.currentTime >= wallEnd) wallpaper.currentTime = wallStart
-})
+new IntersectionObserver(([entry]) => {
+  wallInView = entry.isIntersecting && entry.intersectionRatio > .05
+  syncWallpaper()
+}, { threshold: [0, .05, .1] }).observe(wallpaper)
 function updateMotion() {
   $('#motion use').setAttribute('href', wallpaper.paused ? '#play' : '#pause')
   $('#motion span').textContent = wallpaper.paused ? '播放动态壁纸' : '切换静态模式'
 }
 wallpaper.addEventListener('play', updateMotion)
 wallpaper.addEventListener('pause', updateMotion)
-$('#motion').onclick = () => wallpaper.paused ? playWallpaper() : wallpaper.pause()
+$('#motion').onclick = () => { wallRequested = wallpaper.paused; syncWallpaper() }
 
 const roomSteps = [
   ['创建房间', '小舟准备开一个 4 人房间。'],
@@ -340,36 +421,19 @@ function choose(group, index) {
 // 预览只分享皮肤和三个组件的选择，不包含账号或本机路径。
 const widgets = [...document.querySelectorAll('#widgets input')]
 const skinCard = $('.skins')
-const localPreview = location.protocol === 'file:'
 function showHome(blue) {
   $('.desktop').classList.toggle('blue', blue)
   choose($('#presets'), Number(blue))
   for (const widget of widgets) $('#' + widget.value).hidden = !widget.checked
-  $('#share-status').textContent = localPreview ? '本地预览地址仅适用于同一份网页。' : '链接仅分享网页预览。'
-  $('#share-link').hidden = true
 }
 $('#widgets').onchange = () => showHome($('.desktop').classList.contains('blue'))
 $('#presets button:first-of-type').onclick = () => showHome(false)
 $('#presets button:nth-of-type(2)').onclick = () => showHome(true)
 $('#to-skin').onclick = () => {
-  if ($('#skin-example')) $('#presets').hidden = !$('#presets').hidden
-  else selectCard(cards.indexOf(skinCard))
-  $('#presets button').focus()
-}
-$('#share').onclick = async () => {
-  const skin = Number($('.desktop').classList.contains('blue'))
-  const choices = widgets.map(widget => Number(widget.checked)).join('')
-  const link = (localPreview ? location.pathname.split('/').pop() : location.origin + location.pathname) + '#skin=' + skin + choices
-  try {
-    await navigator.clipboard.writeText(link)
-    $('#share-status').textContent = localPreview ? '已复制相对地址，需在同一网页目录打开。' : '预览链接已复制，可以分享给朋友了。'
-  } catch {
-    $('#share-status').textContent = '请手动复制预览地址。'
-    const input = $('#share-link')
-    input.hidden = false
-    input.value = link
-    input.select()
-  }
+  const panel = $('#presets')
+  panel.hidden = !panel.hidden
+  $('#to-skin').setAttribute('aria-expanded', String(!panel.hidden))
+  if (!panel.hidden) panel.querySelector('button').focus()
 }
 
 // 每个部件由六个面组成，手脚绕肩部和髋部摆动。
@@ -461,11 +525,11 @@ function selectCard(index) {
     $('.picture img').alt = 'FMLauncher ' + title + '实机截图'
   } else if (card.href) $('#original').href = card.href
   $('#widgets').hidden = card === skinCard
-  $('#presets').hidden = card !== skinCard || example === 'skin'
+  $('#presets').hidden = true
+  $('#to-skin').setAttribute('aria-expanded', 'false')
   if (example === 'room' && $('#room-action')) showRoom(0)
   if (example === 'wallpaper') prepareWallpaper()
-  if (example === 'wallpaper' && !reduced.matches && !navigator.connection?.saveData) playWallpaper()
-  else wallpaper.pause()
+  syncWallpaper()
   if (!workspace) viewer.scrollTop = 0
 }
 cards.forEach((card, index) => {
@@ -489,7 +553,7 @@ if (workspace) {
     syncPlayback()
   })
   viewer.addEventListener('keydown', event => {
-    if (event.target === $('#share-link')) return
+    if (event.target instanceof HTMLInputElement) return
     if (event.key === 'ArrowLeft') selectCard(active - 1)
     if (event.key === 'ArrowRight') selectCard(active + 1)
   })
@@ -509,6 +573,7 @@ function openSharedHome() {
   if ($('#skin-example')) {
     cards[0].click()
     $('#presets').hidden = false
+    $('#to-skin').setAttribute('aria-expanded', 'true')
   } else skinCard.click()
   workspace?.scrollIntoView()
 }

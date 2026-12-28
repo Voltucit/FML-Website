@@ -5,7 +5,7 @@ if (downloadWall) {
   let animate = !reduced.matches && !navigator.connection?.saveData
   const toggle = $('#wall-playback')
   function syncDownloadWall() {
-    if (inView && !document.hidden && animate) {
+    if (inView && pageVisible() && animate) {
       downloadWall.play().catch(() => {})
     } else downloadWall.pause()
   }
@@ -29,11 +29,19 @@ if (downloadWall) {
   reduced.addEventListener('change', () => {
     if (reduced.matches) {
       animate = false
-      wallpaper.pause()
+      wallRequested = false
+      syncWallpaper()
       syncDownloadWall()
     }
   })
-  document.addEventListener('visibilitychange', syncDownloadWall)
+  function syncMedia() {
+    syncPlayback()
+    syncWallpaper()
+    syncDownloadWall()
+  }
+  document.addEventListener('visibilitychange', syncMedia)
+  const observeDialog = new MutationObserver(syncMedia)
+  document.querySelectorAll('dialog').forEach(el => observeDialog.observe(el, { attributes: true, attributeFilter: ['open'] }))
 }
 const picker = $('#pick-feature')
 if (picker) {
@@ -68,77 +76,134 @@ for (const feature of cards) {
   })
 }
 
-// 只分享演示入口，不把访客在本机选取的文件、房间或账号写入链接。
+// 分享明确选中的预览参数，不写入本机文件、账号、搜索词、房间名或邀请信息。
 function setupFeatureLinks() {
   const copy = $('#copy-demo')
   const fallback = $('#demo-url')
-  const caption = copy.querySelector('span')
-  const hashFor = card => '#demo=' + card.dataset.example
-  let reset
-  function clearFeedback() {
-    clearTimeout(reset)
-    caption.textContent = '分享演示'
-    fallback.hidden = true
-  }
-  copy.onclick = async () => {
-    clearFeedback()
-    const url = new URL(location.href)
-    url.search = ''
-    const selected = cards[active]
-    url.hash = hashFor(selected)
-    try {
-      await navigator.clipboard.writeText(url.href)
-      if (selected !== cards[active]) return
-      caption.textContent = '已复制链接'
-      reset = setTimeout(clearFeedback, 2400)
-    } catch {
-      if (selected !== cards[active]) return
-      fallback.hidden = false
-      fallback.value = url.href
-      fallback.select()
-      caption.textContent = '手动复制'
+  const selected = group => [...group.querySelectorAll('button')].findIndex(b => b.getAttribute('aria-pressed') === 'true')
+  const actual = (list, name) => list.findIndex(item => item[0] === name)
+  function buildLink() {
+    const demo = cards[active].dataset.example
+    if (demo === 'home') {
+      return '#skin=' + Number($('.desktop').classList.contains('blue')) + widgets.map(el => Number(el.checked)).join('')
     }
-  }
-  for (const link of document.querySelectorAll('[data-demo-link]')) {
-    link.hash = 'demo=' + link.dataset.demoLink
-  }
-  window.addEventListener('fml:featurechange', ({ detail }) => {
-    clearFeedback()
-    if (location.hash.startsWith('#demo=') && location.hash !== hashFor(detail.card)) {
-      history.replaceState(history.state, '', hashFor(detail.card))
+    const state = new URLSearchParams({ demo })
+    const put = (key, value) => state.set(key, String(value))
+    if (demo === 'skin') {
+      put('layout', packButtons[packIndex].dataset.pack)
+      put('step', packStep)
+    } else if (demo === 'wallpaper') {
+      const wall = library.querySelector('[aria-pressed=true]')
+      if (wall) {
+        put('wall', wall.dataset.video)
+        put('motion', Number(wallRequested))
+      }
+    } else if (demo === 'room') {
+      put('step', selected(roomStepsBar))
+      if (capacity.validity.valid) put('limit', capacity.value)
+      put('joined', joined)
+    } else if (demo === 'player') {
+      put('look', outfits[worn][0])
+      put('cape', selected($('#capes')))
+      put('angle', turn.getAttribute('aria-valuenow'))
+      put('walk', Number(model.classList.contains('walking')))
+    } else if (demo === 'versions') {
+      const game = games[currentGame]
+      put('game', currentGame < 3 ? currentGame : 'custom')
+      put('version', game.version)
+      put('loader', game.loader)
+      put('ram', game.ram)
+      put('java', game.java)
+      put('dir', game.dir)
+    } else if (demo === 'mods') {
+      put('mod', mods[modIndex][0])
+      put('loader', $('#mod-loader').value)
+    } else if (demo === 'shader') {
+      put('scene', scenes[sceneIndex][0])
+      put('photo', photo)
     }
-  })
+    return '#' + state
+  }
   function openDemo() {
-    const card = cards.find(item => hashFor(item) === location.hash)
+    if (!location.hash.startsWith('#demo=')) return
+    const args = new URLSearchParams(location.hash.slice(1))
+    const demo = args.get('demo')
+    const card = cards.find(item => item.dataset.example === demo)
     if (!card) return
+    function integer(key, max, initial = 0, min = 0) {
+      const value = Number(args.get(key))
+      return args.has(key) && Number.isInteger(value) && value >= min && value <= max ? value : initial
+    }
+    const option = (id, key) => [...$(id).options].find(item => item.value === args.get(key))?.value
     card.click()
+    if (demo === 'skin') {
+      const index = packButtons.findIndex(b => b.dataset.pack === args.get('layout'))
+      if (index >= 0) showPack(index, integer('step', 3))
+    } else if (demo === 'wallpaper') {
+      const wall = [...library.querySelectorAll('button')].find(b => b.dataset.video === args.get('wall'))
+      if (wall) {
+        wallRequested = args.get('motion') !== '0' && !reduced.matches && !navigator.connection?.saveData
+        wall.click()
+      }
+    } else if (demo === 'player' && args.has('look')) {
+      wear(Math.max(0, actual(outfits, args.get('look'))))
+      $('#capes').children[integer('cape', 3, 3)].click()
+      rotate(integer('angle', 359, 332))
+      if (model.classList.contains('walking') !== (args.get('walk') === '1' && !reduced.matches)) $('#walk').click()
+    } else if (demo === 'room' && args.has('step')) {
+      capacity.value = integer('limit', 128, 8, 2)
+      roomPage(0)
+      const next = integer('step', 3)
+      joined = integer('joined', Math.min(next === 3 ? guests.length : guests.length - 1, capacity.valueAsNumber - 1))
+      roomPage(next)
+    } else if (demo === 'versions' && args.has('game')) {
+      let index = integer('game', 2)
+      const version = option('#game-version', 'version')
+      const loader = option('#game-loader', 'loader')
+      if (args.get('game') === 'custom' && version && loader) {
+        index = games.findIndex((g, i) => i >= 3 && g.name === '分享的版本' && g.version === version && g.loader === loader)
+        if (index < 0) {
+          index = games.length
+          games.push({ name: '分享的版本', version, loader, ram: 4, java: 0, dir: 0 })
+          addInstance(games[index], index)
+        }
+      }
+      const game = games[index]
+      game.java = integer('java', 2, game.java)
+      game.dir = integer('dir', 1, game.dir)
+      const ram = Number(args.get('ram'))
+      if (ram >= 1 && ram <= 12 && Number.isInteger(ram * 2)) game.ram = ram
+      selectGame(index)
+    } else if (demo === 'mods' && args.has('mod')) {
+      $('#mod-search').value = ''
+      $('#mod-loader').value = option('#mod-loader', 'loader') || ''
+      modIndex = Math.max(0, actual(mods, args.get('mod')))
+      showMod()
+    } else if (demo === 'shader' && args.has('scene')) {
+      showScene(Math.max(0, actual(scenes, args.get('scene'))))
+      showPhoto(integer('photo', 2))
+    }
     workspace.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
+  copy.onclick = () => {
+    if (cards[active].dataset.example === 'wallpaper' && localUrl) {
+      wallStatus.textContent = '链接只打开壁纸演示，本机文件不会分享。'
+    }
+    copyAddress(copy, fallback, buildLink())
+  }
+  for (const link of document.querySelectorAll('[data-demo-link]')) link.hash = 'demo=' + link.dataset.demoLink
+  window.addEventListener('fml:featurechange', ({ detail }) => {
+    fallback.hidden = true
+    clearTimeout(copyTimers.get(copy))
+    copy.querySelector('span').textContent = '分享当前预览'
+    if (location.hash.startsWith('#demo=') && new URLSearchParams(location.hash.slice(1)).get('demo') !== detail.card.dataset.example) {
+      history.replaceState(history.state, '', '#demo=' + detail.card.dataset.example)
+    }
+  })
   window.addEventListener('hashchange', openDemo)
   openDemo()
 }
 setupFeatureLinks()
-
-// 窄屏按需展开说明。宽屏和禁用脚本时保留完整内容。
-function setupManual() {
-  const compact = matchMedia('(max-width: 720px)')
-  for (const article of document.querySelectorAll('.manual-card')) {
-    const heading = article.querySelector('h3')
-    const title = heading.textContent
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.textContent = title
-    button.setAttribute('aria-expanded', 'false')
-    button.onclick = () => button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'))
-    function sync() {
-      if (compact.matches) heading.replaceChildren(button)
-      else heading.textContent = title
-    }
-    compact.addEventListener('change', sync)
-    sync()
-  }
-}
-setupManual()
 
 function setupParallax() {
   const opening = $('.opening')

@@ -125,8 +125,6 @@ function showPack(index, step) {
   packDownload.href = './assets/packs/' + name + '.fmlskin'
   packDownload.download = name + '.fmlskin'
   packDownload.querySelector('span').textContent = '下载' + button.textContent + '.fmlskin'
-  $('#pack-share').hidden = step > 1
-  $('#pack-url').hidden = true
   packNext.textContent = ['导出当前主页', '模拟拖入启动器', '完成并查看效果', '再选一套布局'][step]
   packHint.textContent = [
     '点选缩略图，对比同一张壁纸下的四套主页。',
@@ -147,18 +145,6 @@ packNext.ondragover = event => {
 packNext.ondrop = event => {
   event.preventDefault()
   if (packStep === 1 && event.dataTransfer.getData('text/fml-preview') === String(packIndex)) showPack(packIndex, 2)
-}
-$('#pack-share').onclick = async () => {
-  const link = (localPreview ? 'index.html' : location.href.split('#')[0]) + '#pack=' + packButtons[packIndex].dataset.pack
-  try {
-    await navigator.clipboard.writeText(link)
-    packHint.textContent = localPreview ? '已复制本机预览地址。发给好友请使用下载的皮肤包。' : '已复制分享链接，好友打开后可预览并下载皮肤包。'
-  } catch {
-    $('#pack-url').hidden = false
-    $('#pack-url').value = link
-    $('#pack-url').select()
-    packHint.textContent = '请选择并复制预览链接。'
-  }
 }
 function openPack() {
   const index = packButtons.findIndex(button => location.hash === '#pack=' + button.dataset.pack)
@@ -189,7 +175,7 @@ function useWall(name, src, image = false) {
     return
   }
   wallpaper.src = src
-  if (!reduced.matches && !navigator.connection?.saveData) playWallpaper()
+  syncWallpaper()
 }
 library.querySelectorAll('button').forEach((button, i) => {
   button.onclick = () => {

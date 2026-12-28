@@ -1,0 +1,209 @@
+/* 首屏与导航 */
+.product nav a[aria-current] { color: var(--blue) }
+.product nav a { white-space: nowrap }
+.sky-dust {
+  position: absolute; inset: 0 calc((100% - 100vw)/2); z-index: -1; overflow: hidden; pointer-events: none;
+  mask-image: linear-gradient(transparent,black 15% 80%,transparent);
+}
+.sky-dust::before {
+  content: ""; position: absolute; width: 54%; height: 90%; top: 4%; left: 43%;
+  background: radial-gradient(closest-side, #f9af7430, #b981de2e 55%, transparent);
+}
+.sky-dust i {
+  position: absolute; width: 4px; aspect-ratio: 1; border-radius: 50%; background: var(--brand-violet);
+  opacity: .45; box-shadow: 0 0 10px currentColor;
+}
+.sky-dust i:nth-child(3n) { color: var(--brand-gold); background: currentColor }
+.sky-dust i:nth-child(7n) {
+  width: 13px; border-radius: 0; clip-path: polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);
+}
+:root[data-theme=dark] .opening::before {
+  background: radial-gradient(ellipse at 83% 41%,#8b466b6e,transparent 44%),
+    radial-gradient(ellipse at 39% 18%,#59429280,transparent 50%),linear-gradient(175deg,#0c0c24, var(--base) 92%);
+}
+:root[data-theme=dark] .sky-dust i { background: #fff5d5; color: #edbaff; opacity: .85 }
+:root[data-theme=dark] .sky-dust::after {
+  content: ""; position: absolute; inset: 0; opacity: .52;
+  background: radial-gradient(circle at 12% 10%,#fff 0.8px,transparent 1.3px) 0 0/121px 157px,
+    radial-gradient(circle at 84% 70%,#ffcdba 1px,transparent 1.6px) 0 0/177px 109px,
+    radial-gradient(circle at 42% 58%,#e7ceff 0.6px,transparent 1px) 0 0/87px 91px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky-dust.drifting i { animation-name: rise; animation-iteration-count: infinite; animation-direction: alternate; animation-timing-function: ease-in-out }
+  @keyframes rise { from { transform: translate(-7px,22px); opacity: .18 } to { transform: translate(8px,-25px); opacity: .83 } }
+  .manual-grid .arrived, .collection-body.arrived { animation: appear .52s var(--ease) var(--delay) backwards }
+  @keyframes appear { from { opacity: 0; translate: 0 18px } }
+  .manual-card[open] .manual-body { animation: panel-in .23s var(--ease) }
+}
+
+/* 皮肤展示馆 */
+#gallery { margin-top: clamp(72px,8vw,124px) }
+.collection-heading,.skin-actions,.collection-filters,#skin-strip,.contribute,
+.lightbox-head,.image-tools,.download-options-actions,#log-filters {
+  display: flex; align-items: center; gap: 10px;
+}
+.collection-heading { justify-content: space-between; align-items: end; margin-bottom: 25px }
+.collection-heading h2 { font-size: clamp(30px,3vw,46px); letter-spacing: -.035em }
+.collection-heading p { color: var(--text); margin-top: 6px }
+.contribute { flex: none; color: var(--blue); font-size: 15px; font-weight: 660; padding-block: 8px }
+.contribute svg,.skin-actions svg,.manual-card summary svg { width: 1.18em; height: 1.18em; flex: none }
+.contribute:hover,#send-pc:hover { text-decoration: underline; text-underline-offset: 4px }
+.collection-body {
+  display: grid; grid-template-columns: minmax(0,1.85fr) minmax(340px,1fr); align-items: center; gap: clamp(22px,3vw,50px);
+  padding: clamp(20px,2.4vw,36px); background: linear-gradient(120deg,var(--surface-3),var(--paper) 62%);
+  box-shadow: var(--shade); border-radius: 26px; border: 1px solid var(--line);
+}
+#skin-stage { display: block; width: 100%; position: relative; cursor: zoom-in; box-shadow: 0 24px 44px -20px #2709346b; border-radius: 16px }
+#skin-stage img { display: block; width: 100%; height: auto; border-radius: inherit }
+#skin-stage span {
+  position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center;
+  background: #10091cb3; color: white; border: 1px solid #fff4; border-radius: 50%; width: 40px; height: 40px;
+}
+#skin-stage:hover span { background: #10091c }
+#skin-stage svg { width: 19px; height: 19px }
+.collection-info { min-width: 0 }
+.collection-filters { gap: 6px; padding-bottom: 15px; border-bottom: 1px solid var(--line); margin-bottom: 16px }
+.collection-filters button,#log-filters button {
+  font: inherit; font-size: 14px; color: var(--text); padding: 7px 15px; font-weight: 650; border-radius: 99px;
+}
+.collection-filters button:hover,#log-filters button:hover { background: var(--tap) }
+:is(.collection-filters,#log-filters) button[aria-pressed=true] { background: var(--hero-cta-bg); color: var(--hero-cta-fg) }
+#skin-meta { font-weight: 650; letter-spacing: .02em; color: var(--blue) }
+#design-title { margin: 1px 0 4px; font-size: clamp(25px,2vw,32px) }
+#design-description { color: var(--text); font-size: 15px; min-height: 3.3em }
+#skin-strip { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin-block: 18px; gap: 10px }
+#skin-strip button { min-width: 0; color: var(--text); font-size: 13px; font-weight: 580; border-radius: 7px }
+#skin-strip img { display: block; width: 100%; aspect-ratio: 1.6; object-fit: cover; border-radius: 7px; margin-bottom: 7px }
+#skin-strip button:hover img { filter: brightness(1.12) }
+#skin-strip [aria-pressed=true] img { outline: 2px solid var(--blue); outline-offset: 2px }
+#skin-strip button[aria-pressed=true] { color: var(--blue); font-weight: 740 }
+.skin-actions { margin-bottom: 10px }
+.skin-actions .primary,.download-options-actions .primary,#pc-share .primary {
+  display: inline-flex; gap: 9px; padding: 12px 22px; font-size: 15px; font-weight: 700;
+  justify-content: center; border-radius: 99px; color: var(--hero-cta-fg); background: var(--hero-cta-bg);
+}
+.skin-actions .primary { flex: 1 }
+.skin-actions button,#log-copy,#send-pc {
+  padding: 11px 17px; font-size: 14px; font-weight: 650; border-radius: 99px; color: var(--blue); border: 1px solid var(--line-strong);
+}
+.skin-actions :is(a,button):hover,.download-options-actions button:hover,#pc-share button:hover,#log-copy:hover { box-shadow: var(--shade); filter: brightness(1.12) }
+.collection-info > small { color: var(--text); font-size: 12px }
+.link-field { display: block; width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 16px; color: var(--ink); background: var(--paper); margin-block: 8px }
+.manual-grid { align-items: start; gap: 12px 20px }
+.manual-grid details.manual-card { display: block; margin: 0; padding: 0; border-radius: 18px; border: 1px solid var(--line) }
+.manual-card summary { color: var(--ink); padding: 17px 20px; justify-content: start; letter-spacing: -.015em; gap: 14px; font-size: 17px }
+.manual-card summary::after { display: none }
+.manual-card summary .manual-num { flex: none; height: 36px; width: 36px; font-size: 15px; border-radius: 11px }
+.manual-card summary svg { margin-left: auto; color: var(--blue) }
+.manual-card[open] summary svg { rotate: 45deg }
+.manual-card .manual-body { padding: 0 20px 20px }
+.manual-body p { padding-bottom: 0 }
+.manual-body .manual-where { padding-block: 6px }
+.manual-card:hover { transform: none }
+
+/* 实机截图 */
+#scene-shot,#layout-shot { cursor: zoom-in }
+#lightbox { width: 96vw; height: 94dvh; max-width: 1800px; max-height: 96dvh; color: #fff; background: #120d1d; overflow: hidden }
+#lightbox[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto }
+#lightbox::backdrop { background: #090615de }
+.lightbox-head { justify-content: space-between; padding: 10px 16px }
+.lightbox-head strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: 16px }
+#lightbox :is(button,a) { flex: none; display: grid; place-items: center; border-radius: 99px; min-width: 40px; height: 40px; color: white; font-size: 21px }
+#lightbox :is(button,a):hover { background: #ffffff21 }
+#lightbox svg { width: 19px; height: 19px }
+#lightbox button:disabled { opacity: .36; cursor: default }
+.image-frame { display: grid; place-items: center; overflow: hidden; touch-action: none; background: #090811; user-select: none; grid-template: minmax(0,1fr)/minmax(0,1fr) }
+.image-frame img { display: block; max-width: 100%; max-height: 100%; pointer-events: none }
+.image-frame.zoomed { cursor: grab }
+.image-frame.zoomed:active { cursor: grabbing }
+.image-tools { padding: 10px 8px; justify-content: center; font-variant-numeric: tabular-nums }
+#image-position { font-size: 14px; white-space: nowrap }
+#lightbox #image-fit { font-size: 14px; width: 58px }
+#image-less { margin-left: 14px }
+#image-link { margin-left: 14px }
+
+/* 下载与发布 */
+#device-notice { font-size: 14px; margin-top: -5px; margin-bottom: 15px; color: var(--text); line-height: 1.6 }
+#download-tools { text-align: center; margin-top: 18px }
+#download-options { width: min(92vw,550px) }
+#download-options p { margin-top: 12px }
+#download-error { color: var(--ink); padding: 10px 14px; background: var(--surface-2); border-radius: 12px }
+#pc-share { display: flex; gap: 18px; align-items: center; margin: 16px auto; padding-bottom: 16px; border-bottom: 1px solid var(--line) }
+#pc-share img { flex: none; border-radius: 10px }
+#pc-share p { margin: 4px 0 12px; font-size: 14px }
+.download-options-actions { margin-top: 18px; flex-wrap: wrap; gap: 12px 20px }
+#retry-download[disabled],#log-copy[disabled] { opacity: .55; cursor: default }
+#log-search { background: var(--paper); color: var(--ink); min-width: 0; width: 139px; border: 1px solid var(--line-strong); border-radius: 12px; padding: 9px 10px; font: inherit }
+#log-version { max-width: 40%; min-width: 0 }
+#log-copy { padding: 8px 12px }
+#log-filters { margin-top: 10px; gap: 4px; flex-wrap: wrap }
+#log-filters button { padding: 6px 13px; font-size: 13px }
+#log-content h3[data-group="修复"] { color: var(--accent-2) }
+#log-content h3[data-group="新增"] { color: var(--blue) }
+
+@media (max-width: 1100px) {
+  .collection-body { grid-template-columns: minmax(0,1fr) minmax(290px,.72fr); gap: 20px }
+  .collection-filters button { padding-inline: 12px }
+  #skin-strip { gap: 8px }
+  .product header { gap: 24px; padding-inline: 4% }
+  .product nav { gap: 8px }
+  .product nav a { padding-inline: 3px; font-size: 14px }
+}
+@media (min-width:721px) and (max-width:840px) {
+  .product header { gap: 12px; padding-inline: 2% }
+  .product nav { gap: 5px }
+  .product nav a { font-size: 13px; padding-inline: 2px }
+  .product .brand { font-size: 19px; gap: 6px }
+  .product .brand img { width: 32px; height: 32px }
+}
+@media (max-width: 860px) {
+  .collection-body { grid-template-columns: 1fr; padding: 20px; gap: 18px }
+  .collection-info { display: flex; flex-direction: column }
+  #skin-strip { order: -1; margin: 0 0 12px; grid-template-columns: repeat(4,minmax(0,116px)); justify-content: center }
+  .collection-filters { padding-bottom: 10px; margin-bottom: 10px; justify-content: center }
+  .skin-actions { margin-top: 14px }
+  #design-description { min-height: 0 }
+}
+@media (max-width: 720px) {
+  .sky-dust i:nth-child(2n) { display: none }
+  .sky-dust i { width: 3px }
+  .sky-dust i:nth-child(7n) { width: 9px }
+  .product header { gap: 0; padding-inline: 5% }
+  .product nav a { font-size: 15px; padding: 11px 6px }
+  .collection-heading { align-items: start; margin-bottom: 16px; flex-wrap: wrap; gap: 4px }
+  .collection-heading p { font-size: 14px }
+  .contribute { font-size: 14px }
+  .collection-body { padding: 13px; border-radius: 20px }
+  #skin-stage { border-radius: 10px }
+  #skin-stage span { right: 6px; bottom: 6px; width: 34px; height: 34px }
+  .collection-filters { gap: 2px }
+  .collection-filters button { font-size: 13px; padding-inline: 12px }
+  #design-description { font-size: 14px }
+  #skin-strip { gap: 8px }
+  #skin-strip button { font-size: 12px }
+  .manual-card summary { padding: 12px 13px; font-size: 15px; gap: 10px }
+  .manual-card summary .manual-num { width: 32px; height: 32px; font-size: 14px }
+  .manual-card .manual-body { padding: 0 14px 16px }
+  #lightbox { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0 }
+  .image-tools { padding: 7px 4px max(9px,env(safe-area-inset-bottom)); gap: 3px }
+  #image-link,#image-less { margin-left: 2px }
+  #lightbox :is(button,a) { min-width: 35px }
+  .lightbox-head { padding-top: max(8px, env(safe-area-inset-top)) }
+  #pc-share { flex-direction: column; text-align: center; gap: 9px; margin-block: 12px }
+  #pc-share img { width: 164px; height: 164px }
+  .download-options-actions { justify-content: center }
+  #device-notice { max-width: 26em }
+  .version-bar { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); margin-top: 10px; padding-bottom: 8px }
+  #log-copy { justify-self: end; padding-block: 5px }
+  #log-version,#log-search { width: 100%; max-width: 100%; font-size: 14px; padding: 8px }
+  #log-filters { justify-content: space-between }
+  #log-filters button { padding-inline: 10px; font-size: 13px }
+}
+@media (max-width: 370px) {
+  #download-options h2 { font-size: 18px; padding-right: 32px; text-wrap: balance }
+  .skin-actions .primary { padding-inline: 9px; font-size: 14px }
+  .skin-actions button { padding-inline: 12px; font-size: 13px }
+  #skin-strip { gap: 6px }
+  #log-filters button { padding-inline: 7px }
+  #device-notice { font-size: 13px }
+}
