@@ -1,7 +1,13 @@
 {
-  "checked": 1798498761992,
+  "checked": 1798549613031,
   "stars": 5,
   "versions": [
+    {
+      "tag": "v2.1.9+hotfix.1",
+      "date": "2026-12-29",
+      "preview": false,
+      "body": "### 新增\n- 下载任务卡片显示当前并发上限、活跃文件数和已知重试次数，重试统计包含切换下载源的次数。\n- 游戏安装、整合包导入、文件补全和社区资源下载可在排队或下载时暂停和继续。重启启动器后，已暂停的安装任务仍可继续。继续时会重新核对文件，未下载完整的文件可能需要重新下载。\n- 同一游戏目录下的排队任务会显示当前位置和队列总数，可点击“提前一位”或“后移一位”调整顺序。\n- “设置 → 主题”新增“低功耗模式”，可降低动态壁纸帧率和主页组件刷新频率，减少图片缓存占用。\n- “更多 → 特别鸣谢”新增爱发电本月发电者名单，按北京时间每月自动切换，名单每小时定时同步。圆形头像根据窗口宽度自动分列，悬停可查看昵称。名单为空时显示“本月没有发电者”。\n\n### 改进\n- 下载重试时若检测到系统断网，任务会显示“等待网络恢复”，重新联网后自动重试。\n- 本地和在线皮肤库只加载可见区域及附近的卡片。快速滚动时会取消已移出加载范围的在线缩略图请求。\n- 主页、壁纸、皮肤库和社区资源共用图片缓存。启动器会回收长时间未访问的页面资源，在游戏运行或窗口最小化时进一步缩减缓存。“主页组件性能”可查看缓存用量和当前上限。\n- 自定义主页组件滚出可见区域后暂停刷新，重新进入时恢复。Wallpaper Engine 场景壁纸会随窗口焦点调整帧率，最小化或游戏运行时暂停播放。\n- 启动器支持用第四段版本号表示同一版本的热修订，例如 2.1.9.1。更新检查沿用原有的签名修订号，避免将同一修订误判为可用更新。\n- 更新包不再向启动器目录添加 `FMLauncher.LICENSE.txt` 和 `FMLauncher.NOTICES.txt`。\r\n"
+    },
     {
       "tag": "v2.1.9",
       "date": "2026-12-28",
@@ -142,17 +148,17 @@
     }
   ],
   "latest": {
-    "tag_name": "v2.1.9",
-    "html_url": "https://github.com/Voltucit/FocusMinecraft-Launcher/releases/tag/v2.1.9",
-    "published_at": "2026-12-28T14:21:30Z",
+    "tag_name": "v2.1.9+hotfix.1",
+    "html_url": "https://github.com/Voltucit/FocusMinecraft-Launcher/releases/tag/v2.1.9%2Bhotfix.1",
+    "published_at": "2026-12-29T10:35:50Z",
     "draft": false,
     "prerelease": false,
     "assets": [
       {
-        "name": "FMLauncher-2.1.9-win-x64.zip",
-        "size": 11768364,
+        "name": "FMLauncher-2.1.9-hotfix.1-win-x64.zip",
+        "size": 11770142,
         "state": "uploaded",
-        "browser_download_url": "https://github.com/Voltucit/FocusMinecraft-Launcher/releases/download/v2.1.9/FMLauncher-2.1.9-win-x64.zip"
+        "browser_download_url": "https://github.com/Voltucit/FocusMinecraft-Launcher/releases/download/v2.1.9%2Bhotfix.1/FMLauncher-2.1.9-hotfix.1-win-x64.zip"
       }
     ]
   }
